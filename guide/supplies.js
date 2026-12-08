@@ -143,11 +143,14 @@
     const potions = [healthPotion(stage,bossId), stage < 2 ? supplies.iron : supplies.endurance];
     const resources = [];
     const env = contextSupply(bossId,stage);
-    potions.push(env);
+    if (env===supplies.abyss || bossId==="banished-baron") resources.push(env);
+    else potions.push(env);
     if (stage >= 2 && env !== supplies.life && !abyss.has(bossId)) potions.push(supplies.life);
     if (role === "ranged") {
       potions.push(covered.has("arrow") ? supplies.archery : supplies.reserve);
       for (const [type, weapons] of covered) resources.push(ammunition(type,weapons,stage));
+      if (stage>=2 && ["bullet","arrow","gel","rocket"].some(type=>covered.has(type)))
+        resources.push(item("弹药箱","困难模式向军火商购买，放置后右键取得节弹增益。适合使用有限弹药练习首杀；无尽箭袋、无尽火枪袋不必为节弹专门购买。",v("Ammo_Box")));
     } else if (role === "magic") {
       potions.push(supplies.magic,supplies.manaRegen);
       resources.push(stage < 2 ? supplies.lesserMana : supplies.greaterMana);
@@ -175,6 +178,8 @@
       }
     }
     resources.push(supplies.food);
+    resources.push(item("篝火","用木材和火把制作，战前放在能覆盖主要走位区的位置。多人可共享恢复增益；长跑道沿途设置时，同种增益只生效一次。",v("Campfires")));
+    if (stage>0) resources.push(item("红心灯笼","用多余的生命水晶和链条制作，挂在战场上方的实心物块下。先提升自己的生命上限，再用富余水晶布置；可与篝火的恢复效果叠加。",v("Heart_Lantern")));
     if (!earlyCrimson.has(bossId) || role === "summon") potions.push(supplies.wrath);
     if (!earlyEvil.has(bossId) && role !== "summon") potions.push(supplies.rage);
     potions.push(supplies.iron,supplies.regen,supplies.run,supplies.endurance);
