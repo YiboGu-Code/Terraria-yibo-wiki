@@ -2,16 +2,56 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>泰拉图鉴 · 灾厄与 Fargo 职业路线</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1019">
+  <meta name="description" content="按职业和 Boss 查询灾厄与 Fargo Souls 的战前装备、获取方法和战后首换，支持基础同开与 DLC 联动。">
+  <title>泰拉图鉴 · 双模组职业路线</title>
+  <link rel="icon" href="guide/assets/atlas.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="guide/style.css">
+  <script src="guide/chapters.js" defer></script>
+  <script src="guide/calamity.js" defer></script>
+  <script src="guide/fargo.js" defer></script>
+  <script src="guide/boss-early.js" defer></script>
+  <script src="guide/boss-hard.js" defer></script>
+  <script src="guide/boss-late.js" defer></script>
+  <script src="guide/boss-champions.js" defer></script>
+  <script src="guide/boss-extra.js" defer></script>
+  <script src="guide/boss-tactics.js" defer></script>
+  <script src="guide/weapons.js" defer></script>
+  <script src="guide/loadout-options.js" defer></script>
+  <script src="guide/accessory-options.js" defer></script>
+  <script src="guide/supplies.js" defer></script>
+  <script src="guide/progression.js" defer></script>
+  <script src="guide/app.js" defer></script>
 </head>
 <body>
-  <p><a id="atlas" href="./泰拉图鉴-Boss配装.html">打开泰拉图鉴 · Boss 配装</a></p>
-  <script>
-    const atlas = new URL(document.querySelector("#atlas").href);
-    atlas.search = window.location.search;
-    atlas.hash = window.location.hash;
-    window.location.replace(atlas.href);
-  </script>
+  <a href="#content" class="skip">跳到图鉴内容</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#loadout" aria-label="泰拉图鉴首页"><img src="guide/assets/atlas.svg" alt=""><span>泰拉图鉴</span></a>
+      <nav aria-label="主要导航" id="top-nav"></nav>
+      <button class="search-trigger" id="open-search" type="button" aria-label="搜索图鉴"><span data-icon="search"></span><span class="search-label">搜索图鉴</span><kbd>/</kbd></button>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <div class="eyebrow"><span class="pixel-star">✦</span> CALAMITY <span class="times">×</span> FARGO’S SOULS</div>
+      <h1 id="hero-title">双模组职业路线</h1>
+      <p>按职业备齐武器、防具、饰品与补给，再挑战下一位首领。</p>
+      <div class="hero-meta"><span><i data-icon="swords"></i>5 大职业</span><span><i data-icon="route"></i>8 个阶段</span><span><i data-icon="flag"></i><b id="boss-count">Boss 配装</b></span></div>
+    </div>
+  </section>
+  <main id="content" class="wrap main" tabindex="-1"></main>
+  <footer class="wrap footer"><span><img src="guide/assets/atlas.svg" alt="">泰拉图鉴</span><span>灾厄 × Fargo · 中文联动指南</span><a href="./泰拉图鉴-Boss配装.html" download>下载离线版</a><a href="#sources">资料来源</a></footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="dialog-head"><h2 id="search-title">搜索图鉴</h2><button id="close-search" class="icon-button" type="button" aria-label="关闭搜索">×</button></div>
+    <label class="search-box"><i data-icon="search"></i><input id="query" type="search" autocomplete="off" placeholder="输入装备、职业或 Boss 名称" aria-label="搜索关键词"></label>
+    <div id="search-results" class="search-results" aria-live="polite"></div>
+  </dialog>
+  <dialog id="overview-dialog" aria-labelledby="overview-heading">
+    <div class="dialog-head"><h2 id="overview-heading">全程配装</h2><button type="button" class="icon-button" id="close-overview" aria-label="关闭全程配装">×</button></div>
+    <div id="overview-rows"></div>
+  </dialog>
+  <noscript>请启用 JavaScript 以切换职业、阶段与模组配置。</noscript>
 </body>
 </html>
