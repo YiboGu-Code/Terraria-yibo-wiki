@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>泰拉图鉴 · 灾厄与 Fargo 职业路线</title>
+</head>
+<body>
+  <p><a id="atlas" href="./泰拉图鉴-Boss配装.html">打开泰拉图鉴 · Boss 配装</a></p>
+  <script>
+    const atlas = new URL(document.querySelector("#atlas").href);
+    atlas.search = window.location.search;
+    atlas.hash = window.location.hash;
+    window.location.replace(atlas.href);
+  </script>
+</body>
+</html>
