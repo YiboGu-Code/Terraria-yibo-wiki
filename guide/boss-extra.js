@@ -57,7 +57,7 @@
     reward("风暴之眼","雨云元素有概率掉落，能召唤友方元素，之后可留作元灵之心的配件。"));
   encounter("earth-elemental","大地元素","cal",optional,2,"wall-of-flesh","queen-slime",
     afterWall+"前往洞穴层寻找稀有的大地元素。先清出能横向撤退的空间，留意穿墙接近的本体。",
-    reward("沿用本职主手","当前掉落主要服务近战与远程，本职业可以沿用困难模式初期配装，直接推进下一场挑战。"),
+    reward("软体动物外壳","大地元素只掉近战长矛与远程马格南。其余职业沿用困难模式初期配装，把这次的钱与材料留给沉沦之海：软体动物外壳配海棱晶可做软壳套装，减伤适合硬扛穿墙冲撞。"),
     {melee:reward("磐石地元叉","大地元素的概率掉落，用作困难模式初期的近战长矛。"),ranged:reward("熔渣马格南","大地元素的概率掉落。带上子弹，在下一场战斗保持射程。")},
     {sources:[{label:"当前版本的掉落表",url:"https://calamitymod.wiki.gg/wiki/Earth_Elemental"}]});
   encounter("flying-dutchman","荷兰飞盗船","vanilla",event,2,"wall-of-flesh","queen-slime",

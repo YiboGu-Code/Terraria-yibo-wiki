@@ -1,0 +1,471 @@
+{
+ "_note": "Chinese item name -> the wiki's own English article and file. Calamity's Chinese wiki (huijiwiki) is offline, so these were matched against the English wiki's item descriptions and recipes.",
+ "钨钢杂技背包": {
+  "mod": "cal",
+  "english": "Wulfrum Acrobatics Pack"
+ },
+ "钨钢屏障生成仪": {
+  "mod": "cal",
+  "english": "Rover Drive"
+ },
+ "钨钢电池": {
+  "mod": "cal",
+  "english": "Wulfrum Battery"
+ },
+ "钨钢金属废料": {
+  "mod": "cal",
+  "english": "Wulfrum Metal Scrap"
+ },
+ "卢克索的礼物": {
+  "mod": "cal",
+  "english": "Luxor's Gift"
+ },
+ "王冠宝石": {
+  "mod": "cal",
+  "english": "Crown Jewel"
+ },
+ "欺诈硬币": {
+  "mod": "cal",
+  "english": "Coin of Deceit"
+ },
+ "凝胶充能电池": {
+  "mod": "cal",
+  "english": "Jelly-Charged Battery"
+ },
+ "毁灭勋章": {
+  "mod": "cal",
+  "english": "Ruin Medallion"
+ },
+ "灾厄符章": {
+  "mod": "cal",
+  "english": "Sigil of Calamitas"
+ },
+ "斯塔提斯的祝福": {
+  "mod": "cal",
+  "english": "Statis' Blessing"
+ },
+ "斯塔提斯的诅咒": {
+  "mod": "cal",
+  "english": "Statis' Curse"
+ },
+ "月长石头冠": {
+  "mod": "cal",
+  "english": "Moonstone Crown"
+ },
+ "暗物质剑鞘": {
+  "mod": "cal",
+  "english": "Dark Matter Sheath"
+ },
+ "极乐之翼": {
+  "mod": "cal",
+  "english": "Elysian Wings"
+ },
+ "极乐之庇护": {
+  "mod": "cal",
+  "english": "Elysian Aegis"
+ },
+ "阿斯加德之庇护": {
+  "mod": "cal",
+  "english": "Asgardian Aegis"
+ },
+ "元素之握": {
+  "mod": "cal",
+  "english": "Elemental Gauntlet"
+ },
+ "破界者行囊": {
+  "mod": "cal",
+  "english": "Planebreaker's Pouch"
+ },
+ "空灵护符": {
+  "mod": "cal",
+  "english": "Ethereal Talisman"
+ },
+ "蚀日尊戒": {
+  "mod": "cal",
+  "english": "Dark Sun Ring"
+ },
+ "日蚀魔镜": {
+  "mod": "cal",
+  "english": "Eclipse Mirror"
+ },
+ "深渊潜游装": {
+  "mod": "cal",
+  "english": "Abyssal Diving Suit"
+ },
+ "血神圣杯": {
+  "mod": "cal",
+  "english": "Chalice of the Blood God"
+ },
+ "玫瑰石": {
+  "mod": "cal",
+  "english": "Rose Stone"
+ },
+ "精准手套": {
+  "mod": "cal",
+  "english": "Glove of Precision"
+ },
+ "盗贼徽章": {
+  "mod": "cal",
+  "english": "Rogue Emblem"
+ },
+ "暗影药剂": {
+  "mod": "cal",
+  "english": "Shadow Potion"
+ },
+ "硫磺皮肤药水": {
+  "mod": "cal",
+  "english": "Sulphurskin Potion"
+ },
+ "至尊治疗药水": {
+  "mod": "cal",
+  "english": "Supreme Healing Potion"
+ },
+ "终极治疗药水": {
+  "mod": "cal",
+  "english": "Omega Healing Potion"
+ },
+ "圣火瓶": {
+  "mod": "cal",
+  "english": "Flask of Holy Flames"
+ },
+ "怪味柴肉": {
+  "mod": "cal",
+  "english": "Odd Mushroom"
+ },
+ "阿米迪亚斯之垂饰": {
+  "mod": "cal",
+  "english": "Amidias' Pendant"
+ },
+ "风暴之眼": {
+  "mod": "cal",
+  "english": "Eye of the Storm"
+ },
+ "核燃料棒": {
+  "mod": "cal",
+  "english": "Nuclear Fuel Rod"
+ },
+ "大狂鲨鳞": {
+  "mod": "cal",
+  "english": "Grand Scale"
+ },
+ "软体动物外壳": {
+  "mod": "cal",
+  "english": "Mollusk Husk"
+ },
+ "瘟疫细胞罐": {
+  "mod": "cal",
+  "english": "Plague Cell Canister"
+ },
+ "黑墨水": {
+  "mod": "cal",
+  "english": "Calamari Ink"
+ },
+ "墨水炸弹": {
+  "mod": "cal",
+  "english": "Ink Bomb"
+ },
+ "流明晶": {
+  "mod": "cal",
+  "english": "Lumenyl"
+ },
+ "猎魂鲨牙": {
+  "mod": "cal",
+  "english": "Reaper Tooth"
+ },
+ "星流棱晶": {
+  "mod": "cal",
+  "english": "Exo Prism"
+ },
+ "钨钢飞刀的备用量": {
+  "mod": "cal",
+  "english": "Wulfrum Knife"
+ },
+ "凝胶飞镖的备用量": {
+  "mod": "cal",
+  "english": "Gel Dart"
+ },
+ "战机用火枪子弹": {
+  "mod": "vanilla",
+  "english": "Musket Ball"
+ },
+ "坠落之星": {
+  "mod": "vanilla",
+  "english": "Falling Star Terraria"
+ },
+ "钱币": {
+  "mod": "vanilla",
+  "english": "Gold Coin"
+ },
+ "战士徽章": {
+  "mod": "vanilla",
+  "english": "Warrior Emblem"
+ },
+ "游侠徽章": {
+  "mod": "vanilla",
+  "english": "Ranger Emblem"
+ },
+ "巫士徽章": {
+  "mod": "vanilla",
+  "english": "Sorcerer Emblem"
+ },
+ "召唤师徽章": {
+  "mod": "vanilla",
+  "english": "Summoner Emblem"
+ },
+ "流星盔甲": {
+  "mod": "vanilla",
+  "english": "Meteor armor"
+ },
+ "蜜蜂魔石": {
+  "mod": "fargo",
+  "english": "Bee Enchantment"
+ },
+ "死灵魔石": {
+  "mod": "fargo",
+  "english": "Necro Enchantment"
+ },
+ "钴魔石": {
+  "mod": "fargo",
+  "english": "Cobalt Enchantment"
+ },
+ "海龟魔石": {
+  "mod": "fargo",
+  "english": "Turtle Enchantment"
+ },
+ "闪烁崇心": {
+  "mod": "fargo",
+  "english": "Sparkling Love"
+ },
+ "遥控装置": {
+  "mod": "fargo",
+  "english": "Remote Control"
+ },
+ "融合晶状体": {
+  "mod": "fargo",
+  "english": "Fused Lens"
+ },
+ "强化钢板": {
+  "mod": "fargo",
+  "english": "Reinforced Plating"
+ },
+ "凝胶": {
+  "mod": "vanilla",
+  "english": "Gel"
+ },
+ "幸运币": {
+  "mod": "vanilla",
+  "english": "Lucky Coin"
+ },
+ "血泪": {
+  "mod": "vanilla",
+  "english": "Bloody Tear"
+ },
+ "断裂英雄剑": {
+  "mod": "vanilla",
+  "english": "Broken Hero Sword"
+ },
+ "蛾怪之翼": {
+  "mod": "vanilla",
+  "english": "Mothron Wings"
+ },
+ "双足翼龙之翼": {
+  "mod": "vanilla",
+  "english": "Betsy's Wings"
+ },
+ "日耀碎片": {
+  "mod": "vanilla",
+  "english": "Solar Fragment"
+ },
+ "星旋碎片": {
+  "mod": "vanilla",
+  "english": "Vortex Fragment"
+ },
+ "星云碎片": {
+  "mod": "vanilla",
+  "english": "Nebula Fragment"
+ },
+ "星尘碎片": {
+  "mod": "vanilla",
+  "english": "Stardust Fragment"
+ },
+ "日耀之翼": {
+  "mod": "vanilla",
+  "english": "Solar Wings"
+ },
+ "耀斑魔石": {
+  "mod": "fargo",
+  "english": "Solar Enchantment"
+ },
+ "星旋魔石": {
+  "mod": "fargo",
+  "english": "Vortex Enchantment"
+ },
+ "星云魔石": {
+  "mod": "fargo",
+  "english": "Nebula Enchantment"
+ },
+ "星尘魔石": {
+  "mod": "fargo",
+  "english": "Stardust Enchantment"
+ },
+ "忍者魔石": {
+  "mod": "fargo",
+  "english": "Ninja Enchantment"
+ },
+ "宇宙之力": {
+  "mod": "fargo",
+  "english": "Force of Cosmos"
+ },
+ "寰宇之魂": {
+  "mod": "fargo",
+  "english": "Soul of the Universe"
+ },
+ "元素之力": {
+  "mod": "fargo",
+  "english": "Force of the Elements"
+ },
+ "憎恶手杖": {
+  "mod": "fargo",
+  "english": "Abominable Wand"
+ },
+ "流浪者之魂": {
+  "mod": "fargo",
+  "english": "Vagabond's Soul"
+ },
+ "突变之眼": {
+  "mod": "fargo",
+  "english": "Mutant Eye"
+ },
+ "狂战士之魂": {
+  "mod": "fargo",
+  "english": "Berserker's Soul"
+ },
+ "神枪手之魂": {
+  "mod": "fargo",
+  "english": "Sniper's Soul"
+ },
+ "大巫师之魂": {
+  "mod": "fargo",
+  "english": "Arch Wizard's Soul"
+ },
+ "咒术师之魂": {
+  "mod": "fargo",
+  "english": "Conjurist's Soul"
+ },
+ "聚魂圣物": {
+  "mod": "cal",
+  "english": "Relic of Convergence"
+ },
+ "悖论增幅器": {
+  "mod": "cal",
+  "english": "Blunder Booster"
+ },
+ "虚无箭袋": {
+  "mod": "cal",
+  "english": "Quiver of Nihility"
+ },
+ "深渊潜游装备": {
+  "mod": "cal",
+  "english": "Abyssal Diving Gear"
+ },
+ "古恒石": {
+  "mod": "cal",
+  "english": "Rock"
+ },
+ "史莱姆王砍刀": {
+  "mod": "fargo",
+  "english": "Slime King's Slasher"
+ },
+ "眼球镣铐": {
+  "mod": "fargo",
+  "english": "Eyeleash"
+ },
+ "爆破撕咬者": {
+  "mod": "fargo",
+  "english": "The Blastbiter"
+ },
+ "心灵破碎": {
+  "mod": "fargo",
+  "english": "Mind Break"
+ },
+ "黑暗法典": {
+  "mod": "fargo",
+  "english": "Dark Tome"
+ },
+ "小刺针": {
+  "mod": "fargo",
+  "english": "The Small Sting"
+ },
+ "骸骨领域": {
+  "mod": "fargo",
+  "english": "The Bone Zone"
+ },
+ "血肉之手": {
+  "mod": "fargo",
+  "english": "Flesh Hand"
+ },
+ "双子回旋镖": {
+  "mod": "fargo",
+  "english": "Twinrangs"
+ },
+ "电流锁链": {
+  "mod": "fargo",
+  "english": "Voltaic Chain"
+ },
+ "机械骷髅法杖": {
+  "mod": "fargo",
+  "english": "Prime Staff"
+ },
+ "折射冲击枪": {
+  "mod": "fargo",
+  "english": "Refractor Blaster"
+ },
+ "切块者": {
+  "mod": "fargo",
+  "english": "The Dicer"
+ },
+ "岩崩": {
+  "mod": "fargo",
+  "english": "The Rockslide"
+ },
+ "棱彩华服": {
+  "mod": "fargo",
+  "english": "Prisma Regalia"
+ },
+ "鱼串": {
+  "mod": "fargo",
+  "english": "Fish Stick"
+ },
+ "弹跃药水": {
+  "mod": "cal",
+  "english": "Bounding Potion"
+ },
+ "钙质药水": {
+  "mod": "cal",
+  "english": "Calcium Potion"
+ },
+ "光合药水": {
+  "mod": "cal",
+  "english": "Photosynthesis Potion"
+ },
+ "重力正常化药水": {
+  "mod": "cal",
+  "english": "Gravity Normalizer Potion"
+ },
+ "星辉注射剂": {
+  "mod": "cal",
+  "english": "Astral Injection"
+ },
+ "全知药水": {
+  "mod": "cal",
+  "english": "Potion of Omniscience"
+ },
+ "无尽饥饿药水": {
+  "mod": "cal",
+  "english": "Ceaseless Hunger Potion"
+ },
+ "盒装牛奶": {
+  "mod": "vanilla",
+  "english": "Carton of Milk"
+ }
+}

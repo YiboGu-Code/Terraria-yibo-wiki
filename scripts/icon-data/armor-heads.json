@@ -1,0 +1,318 @@
+{
+ "_note": "Chinese set name -> the wiki's own head files, in class order melee/ranged/magic/summon/rogue. Read off each set page's class table; null means the set has no head for that class.",
+ "sets": [
+  {
+   "cn": "胜潮套装",
+   "mod": "cal",
+   "en": "Victide armor",
+   "heads": [
+    "Victide Shellmet",
+    "Victide Coral Turban",
+    "Victide Hermit Helmet",
+    "Victide Mask",
+    "Victide Headcrab"
+   ],
+   "cnHeads": [
+    "胜潮贝盔",
+    "胜潮瑚巾",
+    "胜潮隐帽",
+    "胜潮面罩",
+    "胜潮蟹盔"
+   ]
+  },
+  {
+   "cn": "天蓝套装",
+   "mod": "cal",
+   "en": "Aerospec armor",
+   "heads": [
+    "Aerospec Helm",
+    "Aerospec Hood",
+    "Aerospec Hat",
+    "Aerospec Helmet",
+    "Aerospec Headgear"
+   ],
+   "cnHeads": [
+    "天蓝战盔",
+    "天蓝兜帽",
+    "天蓝帽",
+    "天蓝头盔",
+    "天蓝头套"
+   ]
+  },
+  {
+   "cn": "斯塔提斯套装",
+   "mod": "cal",
+   "en": "Statigel armor",
+   "heads": [
+    "Statigel Helm",
+    "Statigel Headgear",
+    "Statigel Cap",
+    "Statigel Hood",
+    "Statigel Mask"
+   ],
+   "cnHeads": [
+    "斯塔提斯头盔",
+    "斯塔提斯头饰",
+    "斯塔提斯帽子",
+    "斯塔提斯兜帽",
+    "斯塔提斯面具"
+   ]
+  },
+  {
+   "cn": "代达罗斯套装",
+   "mod": "cal",
+   "en": "Daedalus armor",
+   "heads": [
+    "Daedalus Helm",
+    "Daedalus Headgear",
+    "Daedalus Hood",
+    "Daedalus Mask",
+    "Daedalus Facemask"
+   ]
+  },
+  {
+   "cn": "渊泉套装",
+   "mod": "cal",
+   "en": "Hydrothermic armor",
+   "heads": [
+    "Hydrothermic Helm",
+    "Hydrothermic Headgear",
+    "Hydrothermic Mask",
+    "Hydrothermic Helmet",
+    "Hydrothermic Hood"
+   ]
+  },
+  {
+   "cn": "龙蒿套装",
+   "mod": "cal",
+   "en": "Tarragon armor",
+   "heads": [
+    "Tarragon Helm",
+    "Tarragon Visage",
+    "Tarragon Mask",
+    "Tarragon Horned Helm",
+    "Tarragon Helmet"
+   ]
+  },
+  {
+   "cn": "血炎套装",
+   "mod": "cal",
+   "en": "Bloodflare armor",
+   "heads": [
+    "Bloodflare Ram Mask",
+    "Bloodflare Demon Helm",
+    "Bloodflare Hydra Hood",
+    "Bloodflare Wyvern Helm",
+    "Bloodflare Imp Mask"
+   ]
+  },
+  {
+   "cn": "弑神者套装",
+   "mod": "cal",
+   "en": "God Slayer armor",
+   "heads": [
+    "God Slayer Horned Greathelm",
+    "God Slayer Helmet",
+    null,
+    null,
+    "God Slayer Mask"
+   ]
+  },
+  {
+   "cn": "始源林海套装",
+   "mod": "cal",
+   "en": "Silva armor",
+   "heads": [
+    null,
+    null,
+    "Silva Masked Cap",
+    "Silva Horned Hood",
+    null
+   ]
+  },
+  {
+   "cn": "古圣金源套装",
+   "mod": "cal",
+   "en": "Auric Tesla armor",
+   "heads": [
+    "Auric Tesla Royal Helm",
+    "Auric Tesla Hooded Facemask",
+    "Auric Tesla Wire-Hemmed Visage",
+    "Auric Tesla Space Helmet",
+    "Auric Tesla Plumed Helm"
+   ]
+  },
+  {
+   "cn": "神圣盔甲",
+   "mod": "vanilla",
+   "en": "Hallowed armor",
+   "heads": [
+    "Hallowed Mask",
+    "Hallowed Helmet",
+    "Hallowed Headgear",
+    "Hallowed Hood",
+    null
+   ]
+  },
+  {
+   "cn": "钴盔甲",
+   "mod": "vanilla",
+   "en": "Cobalt armor",
+   "heads": [
+    "Cobalt Helmet",
+    "Cobalt Mask",
+    "Cobalt Hat",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "钯金盔甲",
+   "mod": "vanilla",
+   "en": "Palladium armor",
+   "heads": [
+    "Palladium Helmet",
+    "Palladium Mask",
+    "Palladium Headgear",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "秘银盔甲",
+   "mod": "vanilla",
+   "en": "Mythril armor",
+   "heads": [
+    "Mythril Helmet",
+    "Mythril Hat",
+    "Mythril Hood",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "山铜套装",
+   "mod": "vanilla",
+   "en": "Orichalcum armor",
+   "heads": [
+    "Orichalcum Helmet",
+    "Orichalcum Mask",
+    "Orichalcum Headgear",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "精金盔甲",
+   "mod": "vanilla",
+   "en": "Adamantite armor",
+   "heads": [
+    "Adamantite Helmet",
+    "Adamantite Mask",
+    "Adamantite Headgear",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "钛金盔甲",
+   "mod": "vanilla",
+   "en": "Titanium armor",
+   "heads": [
+    "Titanium Helmet",
+    "Titanium Mask",
+    "Titanium Headgear",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "叶绿盔甲",
+   "mod": "vanilla",
+   "en": "Chlorophyte armor",
+   "heads": [
+    "Chlorophyte Helmet",
+    "Chlorophyte Mask",
+    "Chlorophyte Headgear",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "蘑菇矿盔甲",
+   "mod": "vanilla",
+   "en": "Shroomite armor",
+   "heads": [
+    "Shroomite Headgear",
+    "Shroomite Mask",
+    "Shroomite Helmet",
+    null,
+    null
+   ]
+  },
+  {
+   "cn": "幽灵盔甲",
+   "mod": "vanilla",
+   "en": "Spectre armor",
+   "heads": [
+    null,
+    null,
+    "Spectre Hood",
+    null,
+    null
+   ]
+  }
+ ],
+ "whole": [
+  {
+   "cn": "钨钢套装",
+   "mod": "cal",
+   "file": "Wulfrum_armor.png"
+  },
+  {
+   "cn": "雪境暴徒套装",
+   "mod": "cal",
+   "file": "Snow_Ruffian_armor.png"
+  },
+  {
+   "cn": "沙漠巡游者套装",
+   "mod": "cal",
+   "file": "Desert_Prowler_armor.png"
+  },
+  {
+   "cn": "硫磺套装",
+   "mod": "cal",
+   "file": "Sulphurous_armor.png"
+  },
+  {
+   "cn": "软壳套装",
+   "mod": "cal",
+   "file": "Mollusk_armor.png"
+  },
+  {
+   "cn": "泰坦之心套装",
+   "mod": "cal",
+   "file": "Titan_Heart_armor.png"
+  },
+  {
+   "cn": "星幻套装",
+   "mod": "cal",
+   "file": "Astral_armor.png"
+  },
+  {
+   "cn": "日影套装",
+   "mod": "cal",
+   "file": "Umbraphile_armor.png"
+  },
+  {
+   "cn": "皇天套装",
+   "mod": "cal",
+   "file": "Empyrean_armor.png"
+  },
+  {
+   "cn": "魔影套装",
+   "mod": "cal",
+   "file": "Demonshade_armor.png"
+  }
+ ]
+}

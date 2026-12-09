@@ -25,7 +25,7 @@
     sulphur:brew("硫磺皮肤药水","瓶装水、硫磺海的硫磺沙和幌菊","减少误入硫磺海水的伤害，仍需躲酸雨敌人的直接攻击。",c("硫磺皮肤药水")),
     ice:brew("保暖药水","瓶装水、雪原钓的寒霜鲦鱼和寒颤棘","用于冰雪女王等含冰冷攻击的霜月战场，降低特定寒冷来源的威胁。",v("Warmth_Potion")),
     lit:brew("夜猫子药水","瓶装水、太阳花和闪耀根","增强已有光源的照明；先摆火把，方便在暗处辨认地形。"),
-    abyss:item("深渊照明与呼吸储备","入深渊前换好可降低呼吸消耗的潜水装备，再带照明宠物或光源。深渊有独立呼吸机制，普通鱼鳃药水无法提供无限呼吸。",c("深渊")),
+    abyss:item("深渊潜游装备","入深渊前把北极潜水装备与深渊咒符升级为深渊潜游装：延长水下呼吸，并降低缺氧时的水压伤害。再带照明宠物或光源；深渊有独立呼吸机制，普通鱼鳃药水无法提供无限呼吸。",c("深渊潜游装")),
     food:item("熟鱼","普通湖泊钓鲈鱼，到烹饪锅制成熟鱼；开战前吃一份取得吃得好。已有更高级的食物增益时沿用，同类饱食等级仅保留一个。",v("Cooked_Fish")),
     archery:brew("箭术药水","瓶装水、太阳花和恶魔眼的晶状体","提升弓箭表现；本场改用枪、喷火器或发射器时改选节弹。"),
     reserve:brew("弹药储备药水","瓶装水、月光草、丛林地表钓的双鳍鳕鱼","提高节省弹药的概率，适合速射和消耗昂贵弹药的武器。使用无尽弹药时可省。"),
@@ -55,6 +55,7 @@
   const afterDungeon = set("deviantt slime-god wall-of-flesh");
   const eventDefense = set("dark-mage ogre betsy");
   const earlyEvil = set("eater-of-worlds hive-mind");
+  const afterEvilSet = set("hive-mind perforators cursed-coffin queen-bee skeletron deerclops deviantt slime-god wall-of-flesh");
   const earlyCrimson = set("brain-of-cthulhu perforators");
   const healthPotion = (stage, id) => {
     if (stage >= 7) return supplies.omega;
@@ -185,6 +186,47 @@
     potions.push(supplies.iron,supplies.regen,supplies.run,supplies.endurance);
     if (stage >= 2) potions.push(supplies.life);
     else if (afterDungeon.has(bossId)) potions.push(item("生命力药水","肉前可用地牢取得的暗影钥匙到地狱开暗影箱，偶尔找到现成药水。已有时留给艰难首杀；常规量产要等困难模式钓到七彩矿鱼。",v("Lifeforce_Potion")));
-    return {potions:[...new Set(potions)],resources};
+    // 增益不止药水：按阶段补食物、酒水与场地增益，并把它们与弹药、灌注分开返回。
+    const B = window.ATLAS_BUFFS;
+    const food = [], drink = [], stations = [], flasks = [], ammo = [];
+    // 饱食三档只生效最高一档，所以按阶段给「当前能做到的最好一档」，另附一条同级备选。
+    if (stage >= 2) food.push(B.food.goldenDelight, B.food.bacon, B.food.creamSoda);
+    else if (stage >= 1) food.push(B.food.grubSoup, B.food.spaghetti, B.food.escargot);
+    else food.push(B.food.cookedFish, B.food.pumpkinPie, B.food.marshmallow);
+    if (stage >= 2) food.push(B.food.prismaticPunch);
+    else food.push(role === "rogue" || afterEvilSet.has(bossId) ? B.drink.bloodyMoscato : B.drink.peachSangria);
+    // 微醺只服务近战与鞭击；其他职业喝了白掉防御。
+    if (role === "melee" || role === "summon") drink.push(stage >= 1 ? B.drink.sake : B.drink.ale);
+    if (role === "melee" && stage >= 2) drink.push(B.drink.ale);
+    drink.push(B.drink.milk);
+    stations.push(B.station.campfire);
+    if (stage > 0) stations.push(B.station.heartLantern);
+    if (role === "melee") stations.push(B.station.sharpening);
+    if (role === "magic") stations.push(B.station.starBottle);
+    if (role === "summon" && (stage >= 2 || afterDungeon.has(bossId))) stations.push(B.station.bewitching);
+    if (role === "magic" && stage >= 2) stations.push(B.station.crystalBall);
+    if (role === "ranged" && stage >= 2) stations.push(B.station.ammoBox);
+    if (eventDefense.has(bossId)) stations.push(B.station.warTable);
+    if (stage >= 1) stations.push(B.station.sunflower);
+    if (bossId === "queen-bee" || bossId === "plantera" || bossId === "hornet") stations.push(B.station.honey);
+    // 灾厄自己的增益药水
+    const extra = [];
+    if (stage <= 1) extra.push(B.calPotions.bounding, B.calPotions.calcium);
+    if (stage >= 1) extra.push(B.calPotions.omniscience);
+    if (stage >= 2) extra.push(B.calPotions.photosynthesis);
+    if (["astrum-deus","astrum-aureus","exo-mechs","ceaseless-void","storm-weaver","eridanus"].includes(bossId))
+      extra.push(B.calPotions.gravityNormalizer);
+    if (role === "magic" && stage >= 3) extra.push(B.calPotions.astralInjection);
+    if (stage >= 6) extra.push(B.calPotions.ceaselessHunger);
+    // 把原来的 resources 拆成弹药／灌注／其他，场地增益已单列。
+    const stationNames = new Set(["篝火","红心灯笼","利器站","施法桌","弹药箱","水晶球","战争桌"]);
+    const flaskNames = new Set(["烈火瓶","灵液瓶","诅咒焰瓶","圣火瓶"]);
+    for (const it of resources) {
+      if (stationNames.has(it.name)) continue;
+      if (flaskNames.has(it.name)) flasks.push(it);
+      else if (/子弹|木箭|火箭|橡实|凝胶|废料|钱币|坠落之星|飞刀|飞镖/.test(it.name)) ammo.push(it);
+      else ammo.push(it);
+    }
+    return {potions:[...new Set([...potions,...extra])],resources,food,drink,stations,flasks,ammo};
   };
 })();

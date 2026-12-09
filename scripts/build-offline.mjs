@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const guide = join(root, "guide");
 const output = join(root, "泰拉图鉴-Boss配装.html");
 const embeds = {};
-const types = {png:"image/png", svg:"image/svg+xml", webp:"image/webp"};
+const types = {png:"image/png", gif:"image/gif", svg:"image/svg+xml", webp:"image/webp"};
 async function collect(directory) {
   for (const entry of await readdir(directory, {withFileTypes:true})) {
     const path = join(directory, entry.name);

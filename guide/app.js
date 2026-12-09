@@ -64,6 +64,11 @@
   for (const weapon of window.ATLAS_WEAPONS || []) {
     for (const name of [weapon.name,...(weapon.aliases || [])]) if (name) weaponNames.set(name,weapon);
   }
+  const classExamples = {melee:"泰拉刃",ranged:"蜂膝弓",magic:"紫晶法杖",summon:"蜘蛛法杖",rogue:"凝胶飞镖"};
+  function classImage(id) {
+    const item=weaponNames.get(classExamples[id]);
+    return `<img src="${esc(asset(item.image))}" alt="" title="${esc(item.name)} · Wiki 物品栏图">`;
+  }
   const quoted = [...weaponNames.keys()].sort((a,b)=>b.length-a.length)
     .map(name=>name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
   const weaponPattern = quoted.length ? new RegExp(quoted.join("|"),"g") : null;
@@ -90,10 +95,11 @@
       const label = esc(match[0]);
       shown.add(weapon.name);
       const title = esc(weapon.name+" · "+weapon.credit);
-      const content = `<img src="${esc(asset(weapon.image))}" width="29" height="29" alt="" loading="lazy">${label}`;
-      parts.push(esc(text.slice(end,match.index)), interactive
-        ? `<a class="weapon-name" title="${title}" href="${esc(weapon.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`
-        : `<span class="weapon-name" title="${title}">${content}</span>`);
+      const image = `<img src="${esc(asset(weapon.image))}" width="29" height="29" alt="" loading="lazy">`;
+      const content = interactive
+        ? `<a class="weapon-file" href="${esc(weapon.filePage || weapon.url)}" title="${title}" aria-label="${esc(weapon.name)}的 Wiki 原图" target="_blank" rel="noopener noreferrer">${image}</a><a class="weapon-info" href="${esc(weapon.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+        : image+label;
+      parts.push(esc(text.slice(end,match.index)), `<span class="weapon-name" title="${title}">${content}</span>`);
       end = match.index + match[0].length;
     }
     return parts.join("")+esc(text.slice(end));
@@ -168,7 +174,7 @@
       const active = id === state.cls;
       return `<a class="class-card ${active ? 'selected' : ''}" style="--accent:${info.color}"
           href="${route({cls:id})}" ${active ? 'aria-current="true"' : ''}>
-        <img src="${esc(asset("assets/"+id+".png"))}" alt="">
+        ${classImage(id)}
         <span><b>${info.name}</b><small lang="en">${info.en}</small></span>
         ${active ? '<span class="select-check" aria-hidden="true">✓</span>' : ''}
       </a>`;
@@ -213,23 +219,33 @@
     if (!/^https:\/\//.test(url || "")) return esc(item.name);
     return `<a class="item-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}${icon("external")}</a>`;
   }
+  // 物品类型以图标库的登记为准：魔石、职业之魂、精华都是饰品，不进武器栏。
+  const kindOf = item => weaponNames.get(item.name)?.category || (/套装|盔甲/.test(item.name) ? "armor" : "weapon");
   function kitFor(boss, build, role=state.cls, mode=state.mode) {
     const choices = window.ATLAS_LOADOUT_OPTIONS?.(boss.id,role,mode) || {weapons:[],armor:[]};
     const supplies = window.ATLAS_SUPPLIES?.(boss.id,role,mode) || {potions:[],resources:[]};
-    const weapons = [], armor = [], accessories = [];
+    const weapons = [], armor = [], mounts = [];
     for (const item of [...build.cal,...build.fargo]) {
-      if (weaponNames.has(item.name)) weapons.push(item);
-      else if (/套装|盔甲/.test(item.name)) armor.push(item);
-      else accessories.push(item);
+      const kind = kindOf(item);
+      if (kind === "armor") armor.push(item);
+      else if (kind === "mount") mounts.push(item);
+      else if (kind === "weapon") weapons.push(item);
+      // 饰品统一由 ATLAS_ACCESSORY_ROWS 按槽位给出，这里不再重复收。
     }
+    const rows = window.ATLAS_ACCESSORY_ROWS?.(boss.id,role,mode) || [];
     const sections = [
       ["weapons","武器","sword",[...weapons,...choices.weapons]],
       ["armor","防具","shield",[...armor,...choices.armor]],
-      ["accessories","饰品","gem",[...accessories,...(window.ATLAS_ACCESSORIES?.(boss.id,role,mode) || [])]],
+      ["accessories","饰品","gem",rows.flatMap(r=>r.items)],
       ["potions","药水","spark",supplies.potions],
-      ["resources","职业补给","pack",supplies.resources]
+      ["food","食物","pack",supplies.food||[]],
+      ["drink","酒水","spark",supplies.drink||[]],
+      ["stations","场地增益","flag",supplies.stations||[]],
+      ["flasks","武器灌注","sword",supplies.flasks||[]],
+      ["ammo","弹药与补给","pack",supplies.ammo||[]]
     ];
-    return sections.map(([key,label,symbol,list])=>{
+    if (mounts.length) sections.splice(2,0,["mounts","坐骑","route",mounts]);
+    return sections.filter(([,,,list])=>list.length).map(([key,label,symbol,list])=>{
       const suggestions = new Map();
       for (const item of list) {
         const name = item.name.split(/[（(·]/)[0].trim();
@@ -237,7 +253,7 @@
         if (!existing) suggestions.set(name,item);
         else if (item.slot && !existing.slot) suggestions.set(name,{...existing,slot:item.slot});
       }
-      return {key,label,symbol,items:[...suggestions.values()]};
+      return {key,label,symbol,items:[...suggestions.values()],rows:key==="accessories"?rows:null};
     });
   }
   function itemSource(item) {
@@ -247,19 +263,40 @@
     if (url.includes("terraria.wiki.")) return "原版 Wiki";
     return "获取依据";
   }
-  function inventorySection(group) {
-    const list = items => '<ul class="kit-items">'+items.map(item=>`<li>
-      <strong>${itemName(item)}</strong>${item.slot?`<span class="item-purpose">${esc(item.slot)}</span>`:""}<p>${weaponText(item.how,true,false,[item.name])}</p>
+  // 每件先说「给什么效果」，再说「怎么拿到」。效果是挑装备的依据，来源是执行步骤。
+  function itemLine(item) {
+    return `<li>
+      <strong>${itemName(item)}</strong>${item.slot?`<span class="item-purpose">${esc(item.slot)}</span>`:""}
+      ${item.effect?`<p class="item-effect">${weaponText(item.effect,true,false,[item.name])}</p>`:""}
+      <p>${weaponText(item.how,true,false,[item.name])}</p>
       ${link(item.url || item.source,itemSource(item))}
-    </li>`).join("")+"</ul>";
-    const limit = group.key==="potions" ? 3 : 2;
+    </li>`;
+  }
+  function inventorySection(group) {
+    const list = items => '<ul class="kit-items">'+items.map(itemLine).join("")+"</ul>";
     const hints = {
-      weapons:"按场地和弹道带一把主手、一把备用。点武器名可对照 Wiki 原图。",
+      weapons:"按场地和弹道带一把主手、一把备用。点图看 Wiki 原图，点名称查物品。",
       armor:"每项是一种套装方案，优先凑齐套装效果。",
-      accessories:"按现有栏位取舍，先留够位移，再补生存或本职输出。",
+      accessories:"经典 5 格、专家 6 格、大师 7 格。下面按用途分槽，每槽给主选与可替换项，按已有的东西挑。",
+      mounts:"坐骑占独立栏位，不挤占饰品格。",
       potions:"按战斗长度备药；同名增益刷新时长，治疗药共用冷却。",
-      resources:"按实际使用的武器与职业机制取用。"
+      food:"饱食分「吃得好／相当满意／酒足饭饱」三档，同时只生效最高一档，低档不必重复吃。",
+      drink:"麦芽酒与清酒给「微醺」：近战三项加成，代价是 4 点防御，只有近战与鞭击值得喝。果汁类属于饱食，不与微醺冲突。",
+      stations:"放置后右键或站在范围内取得，不占使用次数，多人可共享。开战前先摆好。",
+      flasks:"灌注给近战、鞭击与灾厄盗贼攻击附加减益，一次只能维持一种。",
+      ammo:"按实际使用的武器与职业机制取用。"
     };
+    // 饰品按槽位展示：每槽一个标题，主选在前，备选折在后面。
+    if (group.rows) {
+      const slots = group.rows.map(row=>`<div class="acc-slot">
+        <h5>${esc(row.slot)}</h5>
+        <ul class="kit-items">${row.items.map((item,i)=>itemLine({...item,slot:i===0?"主选":"备选"})).join("")}</ul>
+      </div>`).join("");
+      return `<section class="kit-group" data-kit-group="${group.key}" id="kit-${group.key}"><header>
+        <h4>${icon(group.symbol)}${group.label}</h4><small>${group.rows.length} 槽 · ${group.items.length} 件可选</small></header>
+        <p class="kit-hint">${hints[group.key]}</p>${slots}</section>`;
+    }
+    const limit = group.key==="weapons"||group.key==="armor" ? 3 : group.key==="potions" ? 6 : 4;
     return `<section class="kit-group" data-kit-group="${group.key}" id="kit-${group.key}"><header>
       <h4>${icon(group.symbol)}${group.label}</h4><small>${group.items.length} 项</small></header>
       <p class="kit-hint">${hints[group.key]}</p>
@@ -348,6 +385,9 @@
             <h3>${icon("spark")}战后首换</h3>
             <strong>${itemName(build.after)}</strong><p>${weaponText(build.after.how,true,false,[build.after.name])}</p>
             ${link(build.after.source || build.after.url,"核对掉落或配方")}
+            ${build.afterFargo ? `<div class="alt-drop"><small>Fargo 同场备选</small>
+              <strong>${itemName(build.afterFargo)}</strong><p>${weaponText(build.afterFargo.how,true,false,[build.afterFargo.name])}</p>
+              ${link(build.afterFargo.source || build.afterFargo.url,"核对 Fargo 掉落")}</div>` : ""}
           </section>
         ${tactics ? `<section class="combat-plan" id="fight-tactics" tabindex="-1" aria-label="实战准备"><h3 class="mini-title">${icon("compass")}开战前的安排</h3><dl>
           <div><dt>场地与召唤</dt><dd>${weaponText(tactics.arena)}</dd></div>
@@ -408,6 +448,7 @@
             <div class="note"><dt>实战打法</dt><dd>${weaponText(b.tactic)}</dd></div>
           </dl>
           <div class="source-row">${link(b.source,"灾厄装备指南")}</div>
+          ${stageDetail(i)}
           <section class="fargo-block">
             <h3>${icon("layers")}Fargo 搭配 · ${esc(f.name)}</h3>
             <p>${weaponText(f.goal)}</p><p><strong>${classes[state.cls].name}：</strong>${weaponText(f.classes[state.cls])}</p>
@@ -425,6 +466,43 @@
       </article>
     </div>`;
   }
+  // 阶段配装的实体清单：把本档每场战斗的可选武器／防具／饰品汇总，按职业过滤。
+  function stageDetail(i) {
+    const note = window.ATLAS_STAGE_NOTES?.[i];
+    const focus = window.ATLAS_CLASS_FOCUS?.[state.cls]?.[i];
+    const fights = orderedBosses(i);
+    const weapons = new Map(), armors = new Map(), accs = new Map();
+    for (const boss of fights) {
+      const options = window.ATLAS_LOADOUT_OPTIONS?.(boss.id,state.cls,state.mode);
+      if (!options) continue;
+      for (const w of options.weapons) if (!weapons.has(w.name)) weapons.set(w.name,w);
+      for (const a of options.armor) if (!armors.has(a.name)) armors.set(a.name,a);
+      for (const a of window.ATLAS_ACCESSORIES?.(boss.id,state.cls,state.mode) || [])
+        if (!a.alternative && !accs.has(a.name)) accs.set(a.name,a);
+    }
+    const column = (title, symbol, map, limit) => {
+      const items = [...map.values()];
+      if (!items.length) return "";
+      return `<div class="stage-column"><h4>${icon(symbol)}${title}<small>${items.length}</small></h4>
+        <ul class="stage-gear">${items.slice(0,limit).map(item=>`<li>${itemName(item)}${item.effect?`<span>${esc(item.effect)}</span>`:""}</li>`).join("")}</ul>
+        ${items.length>limit?`<details class="kit-more"><summary>其余 ${items.length-limit} 项</summary>
+          <ul class="stage-gear">${items.slice(limit).map(item=>`<li>${itemName(item)}${item.effect?`<span>${esc(item.effect)}</span>`:""}</li>`).join("")}</ul></details>`:""}
+      </div>`;
+    };
+    const parts = [];
+    if (focus) parts.push(`<section class="class-focus"><h3 class="mini-title">${icon("swords")}${classes[state.cls].name}本档要点</h3><p>${weaponText(focus)}</p></section>`);
+    parts.push(`<section class="stage-gear-grid">
+      ${column("可做武器","sword",weapons,6)}
+      ${column("可做防具","shield",armors,5)}
+      ${column("饰品主选","gem",accs,8)}
+    </section>`);
+    if (note) parts.push(`<section class="stage-brief compact"><dl>
+      <div><dt>${icon("pack")}本档换装</dt><dd>${weaponText(note.unlock)}</dd></div>
+      <div><dt>${icon("layers")}Fargo 线</dt><dd>${weaponText(note.fargoLine)}</dd></div>
+      <div class="warn"><dt>${icon("compass")}容易踩的坑</dt><dd>${weaponText(note.pitfall)}</dd></div>
+    </dl></section>`);
+    return parts.join("");
+  }
   function mapCard(ch,i){
     const optional = sideEncounters(i);
     const steps = flowAt(i).map(s=>{
@@ -437,8 +515,20 @@
     }).join("");
     const anchored = new Set(flowAt(i).flatMap(s=>s.ids));
     const other = optional.filter(b=>!anchored.has(b.afterId));
+    const note = window.ATLAS_STAGE_NOTES?.[i];
+    const brief = note ? `<section class="stage-brief">
+      <dl>
+        <div><dt>${icon("flag")}进入门槛</dt><dd>${weaponText(note.gate)}</dd></div>
+        <div><dt>${icon("pack")}本档换装</dt><dd>${weaponText(note.unlock)}</dd></div>
+        <div><dt>${icon("layers")}Fargo 线</dt><dd>${weaponText(note.fargoLine)}</dd></div>
+        <div><dt>${icon("route")}推荐顺序</dt><dd>${weaponText(note.order)}</dd></div>
+        <div class="warn"><dt>${icon("compass")}容易踩的坑</dt><dd>${weaponText(note.pitfall)}</dd></div>
+      </dl>
+      <div class="source-row">${link(note.calRef,"灾厄阶段指南")}${link(note.fargoRef,"Fargo 依据")}</div>
+    </section>` : "";
     return `<article class="panel flow-panel" id="map-${i+1}">
       <header><span class="stage-tag">阶段 ${pad(i+1)}</span><h2>${esc(ch.name)}</h2><p>${esc(ch.intro)}</p></header>
+      ${brief}
       <ol class="flow-steps">${steps}</ol>
       ${other.length?`<section class="flow-extras"><h3>本阶段的独立挑战</h3><div class="flow-choices">${other.map(b=>encounterChip(b.id)).join("")}</div></section>`:""}
       <div class="flow-footer"><a class="source-link" href="${route({view:"route",stage:i})}">${icon("pack")}${classes[state.cls].name}阶段配装</a>
@@ -455,19 +545,30 @@
       <div class="flow-layout"><nav class="panel flow-stages" aria-label="联动流程阶段">${menu}</nav>${mapCard(chapters[state.stage],state.stage)}</div>`;
   }
   function sourceCard(title,body,links){return '<article class="panel source-card"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><div class="source-row">'+links.map(([url,label])=>link(url,label)).join("")+'</div></article>'}
+  function imageCredits(items) {
+    const publishers={cal:"灾厄",vanilla:"原版",fargo:"Fargo"};
+    return Object.entries(publishers).map(([mod,title])=>{
+      const subset=items.filter(item=>item.mod===mod);
+      return `<details class="art-library"><summary>${title}（${subset.length} 件物品）</summary><ul>
+        ${subset.map(item=>`<li><b>${esc(item.name)}</b><span>${link(item.wikiItemPage,"物品条目")} ${link(item.filePage,"Wiki 文件页")} ${link(item.sourceImage,"原始图片")}
+        ${item.licenseUrl?link(item.licenseUrl,item.license):""}</span></li>`).join("")}</ul></details>`;
+    }).join("");
+  }
   function sourceView(){
     const refs=[...new Set(Object.values(builds).flat().map(v=>v.source))];
     const weapons = window.ATLAS_WEAPONS;
-    const originals = weapons.filter(w=>w.kind==="original").length;
+    const weaponCount = weapons.filter(w=>w.category==="weapon").length;
+    const iconCount = weapons.length;
     const cards = [
       sourceCard("灾厄中文维基","职业配装参考灰机 Wiki 的五职业攻略。节点按战前能取得的材料划分，可选掉落和世界邪恶分支在流程图中单列。",[[sources.cal,"中文阶段索引"],[sources.guide,"灾厄进度指南"]]),
       sourceCard("Fargo’s Mods Wiki","首领场地、永恒模式改动、装备与魔石配方取自 Fargo 中英文 Wiki。每场战斗都附有对应条目。",[[sources.fargo,"Fargo 首领索引"],["https://fargosmods.wiki.gg/wiki/Crafting_materials","关键合成材料"]]),
       sourceCard("基础同开与 DLC","基础同开指灾厄与 Fargo’s Souls 同时启用。DLC 配装按另装 Calamity - Fargo’s Souls DLC、使用永恒＋复仇的路线整理；涉及永恒专属掉落时按卡片条件取用。",[[sources.dlc,"联动扩展说明"],[sources.patch,"配方与强度调整"],["https://fargosmods.wiki.gg/wiki/Configuration_option","模式优先级设置"]]),
-      sourceCard("武器图标与原物品","共 "+weapons.length+" 件武器。其中 "+originals+" 件使用 Fargo 游戏纹理，其余使用本图鉴绘制的物品示意。点武器名可查看对应物品页及游戏原图。",[
-        ["https://github.com/Fargo-Team/FargosSoulsMod/tree/226fadeadbe3422785a7708ba2cdf53bd8548c00/Content/Items/Weapons/Challengers","Fargo 纹理出处"],["https://github.com/Fargo-Team/FargosSoulsMod/blob/226fadeadbe3422785a7708ba2cdf53bd8548c00/LICENSE","Fargo 许可"],["https://terraria.wiki.gg/wiki/Terraria_Wiki:Copyrights","原版 Wiki 图像说明"],["https://calamitymod.wiki.gg/wiki/Calamity_Mod_Wiki:General_disclaimer","灾厄 Wiki 图像说明"]])
+      sourceCard("游戏物品原图","收录 "+iconCount+" 件物品的 Wiki 物品栏原图，其中武器 "+weaponCount+" 件，另有防具、饰品、药水与职业补给；配装页里出现的每件物品都配图。点击图标打开对应文件页，点击名称查看配方与掉落。原版物品图归 Re-Logic，模组物品图归各自美术团队。",[
+        ["https://terraria.wiki.gg/wiki/Weapons","原版武器"],["https://calamitymod.wiki.gg/wiki/Weapons","灾厄武器"],["https://fargosmods.wiki.gg/wiki/Weapons","Fargo 武器"],["https://terraria.wiki.gg/wiki/Terraria_Wiki:Copyrights","原版 Wiki 图像说明"],["https://calamitymod.wiki.gg/wiki/Calamity_Mod_Wiki:General_disclaimer","灾厄 Wiki 图像说明"]])
     ];
     return `<div class="page-top"><div><h2>资料来源与适用范围</h2><p>校对于 2026 年 12 月 9 日。面向 tModLoader 1.4.4 的灾厄 2.x 与 Fargo 魂石。特殊种子、永恒专属掉落与版本限定战斗在对应备战页标注。</p></div></div>
       <div class="sources-grid">${cards.join("")}</div>
+      <h2 class="section-subtitle">逐件图标出处</h2><div class="panel art-sources">${imageCredits(weapons)}</div>
       <h2 class="section-subtitle">模式与合成条件</h2><div class="sources-grid">${fargo.modes.map(m=>sourceCard(m.name,m.description,[[m.source,"查看模式依据"]])).join("")}</div>
       <h2 class="section-subtitle">职业装备章节</h2><div class="panel source-card"><div class="source-row">${refs.map((url,i)=>{
         const path = decodeURIComponent(new URL(url).pathname).split("/").filter(x=>x && !["wiki","指南","各阶段发展路线","装备推荐"].includes(x));
@@ -491,7 +592,7 @@
   function showOverview() {
     const name = classes[state.cls].name;
     document.querySelector("#overview-heading").innerHTML =
-      '<img src="'+esc(asset("assets/"+state.cls+".png"))+'" alt="">'+name+' · 全程配装';
+      classImage(state.cls)+name+' · 全程配装';
     document.querySelector("#overview-rows").innerHTML = chapters.map((ch,i) => {
       const build = builds[state.cls][i];
       return `<a class="overview-row" href="${route({view:"route",stage:i})}" data-overview-stage="${i}">
@@ -523,10 +624,10 @@
       const names = namesForBoss(boss);
       for (const id of Object.keys(classes)) {
         const build = loadoutFor(boss,id,state.mode);
-        const items = [...kitFor(boss,build,id,state.mode).flatMap(g=>g.items),build.after];
+        const items = [...kitFor(boss,build,id,state.mode).flatMap(g=>g.items),build.after,...(build.afterFargo?[build.afterFargo]:[])];
         const tactics = window.ATLAS_TACTICS[boss.id];
         all.push({name:boss.name+" · "+classes[id].name,sub:"Boss 备战 · "+chapters[stage].name,
-          fields:[...names,boss.id,classes[id].kind,...items.flatMap(x=>[x.name,x.how]),...(tactics?[tactics.arena,tactics.threat,tactics.classes[id]]:[])],
+          fields:[...names,boss.id,classes[id].kind,...items.flatMap(x=>[x.name,x.how,...(weaponNames.get(x.name)?.aliases || [])]),...(tactics?[tactics.arena,tactics.threat,tactics.classes[id]]:[])],
           target:{view:"loadout",cls:id,boss:boss.id,stage}});
       }
     }

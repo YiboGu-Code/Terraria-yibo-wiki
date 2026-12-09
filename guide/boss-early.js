@@ -44,8 +44,14 @@
     ['优先拿近战主手。', '用来替换入门枪械。', '作为法术主手。', '优先补一把召唤主手。', '用抓钩快速换位。'], fargo);
   troy[4] = item('松鼠钩', '特洛伊松鼠首次击败时掉落。先改善落点和位移，继续用盗贼武器积攒潜行。', fargo('特洛伊松鼠'));
   const firstFargo = each(i => [firstEnchants[i]]);
+  // 特洛伊松鼠的掉落只在紧邻它的几场战斗里还算平级；再往后就换成同期可做的魔石。
   const troyFargo = each(i => [troy[i], firstEnchants[i]]);
-  const midFargo = each(i => [jungle, troy[i]]);
+  const meteor = crafted('流星魔石', '首杀世界吞噬怪或克苏鲁之脑后等陨石坠落，采陨石炼锭做流星盔甲与太空枪，另备魔光护符和星力手环', altar, '命中会引来流星，适合边横移边输出。', fargo);
+  const evilFargo = each(i => [i === 2 ? meteor : jungle, firstEnchants[i]]);
+  const tungsten = crafted('钨魔石', '哥布林入侵后攒钨锭做全套钨盔甲，另备钨宽剑、标尺，向旅商买武士刀', altar, '命中触发冲击波，近战与鞭击都能受益。', fargo);
+  const beeEnchant = crafted('蜜蜂魔石', '若已在专家或更高难度击败蜂王，收齐蜂巢背包、蜜蜂枪、蜜蜂盔甲和任务鱼蜂蜜鱼', altar, '提供短距离飞行，经过开花处可引出蜂群。', fargo);
+  // 蜂王以后：本职魔石已经换代，不再把松鼠的开局武器当作备选。
+  const midFargo = each(i => [i === 0 ? tungsten : jungle, i === 3 ? beeEnchant : firstEnchants[i]]);
   const desertWeapons = dropTable('荒漠灾虫',
     ['撒哈拉双刃', '巴淋内德', '流沙权杖', '海蛇尾召唤杖', '沙漠之灾'],
     ['换成双刃打移动目标。', '备足箭矢，用作下一场的主弓。', '用流沙覆盖首领移动路线。', '把海蛇加入随从阵容。', '用潜行攻击打下一场。']);
@@ -116,7 +122,6 @@
   const abyssGear = each(i => [abyss[i], sky[i]]);
   const wallGear = each(i => [i === 3 ? abyss[i] : slime[i], gelArmor[i]]);
   const necro = crafted('死灵魔石', '骷髅王后进地牢收集骨头和蛛网，制作死灵盔甲和脊柱骨鞭，另备白骨魔棒、静物画', altar, 'Boss 掉出的骨堆可触发友方地牢守卫。', fargo);
-  const beeEnchant = crafted('蜜蜂魔石', '若已在专家或更高难度击败蜂王，收齐蜂巢背包、蜜蜂枪、蜜蜂盔甲和任务鱼蜂蜜鱼', altar, '提供短距离飞行，经过开花处可引出蜂群。', fargo);
   const lateFargo = each(i => [necro, i === 3 ? beeEnchant : jungle]);
   const heart = item('闪烁崇心', '可选永恒模式支线。击败戴薇安必掉，擦过弹幕能逐渐提高伤害，受击会清空加成。', fargo('闪烁崇心'));
   const wallFargo = each(i => [necro, heart, i === 3 ? beeEnchant : jungle]);
@@ -150,15 +155,15 @@
     card('desert-scourge', '荒漠灾虫', 0, 'cal', starterGate + '在沙漠使用荒漠吊坠。', baseGear, firstFargo, desertWeapons, 'wulfrum'),
     card('eye-of-cthulhu', '克苏鲁之眼', 1, 'vanilla', earlyGate + '在夜晚挑战。', desertGear, troyFargo, eye, 'victide'),
     card('crabulon', '菌生蟹', 1, 'cal', earlyGate + '前往发光蘑菇群落。', desertGear, troyFargo, crab, 'victide'),
-    card('eater-of-worlds', '世界吞噬怪', 1, 'vanilla', evilGate + '本卡走腐化线。', crabGear, troyFargo, hellstoneAfter('世界吞噬怪'), 'victide'),
-    card('brain-of-cthulhu', '克苏鲁之脑', 1, 'vanilla', evilGate + '本卡走猩红线。', crabGear, troyFargo, hellstoneAfter('克苏鲁之脑'), 'victide'),
-    card('hive-mind', '腐巢意志', 1, 'cal', evilGate + '本卡按已击败世界吞噬怪的腐化线准备。', crabGear, midFargo, sky, 'victide'),
-    card('perforators', '血肉宿主', 1, 'cal', evilGate + '本卡按已击败克苏鲁之脑的猩红线准备。', crabGear, midFargo, sky, 'victide'),
-    card('cursed-coffin', '咒缚灵棺', 1, 'fargo', evilGate + '按已有邪恶镐准备。在沙漠金字塔的灵棺密室使用灵魂瓮。', crabGear, midFargo, coffin, 'victide'),
+    card('eater-of-worlds', '世界吞噬怪', 1, 'vanilla', evilGate + '本卡走腐化线。', crabGear, evilFargo, hellstoneAfter('世界吞噬怪'), 'victide'),
+    card('brain-of-cthulhu', '克苏鲁之脑', 1, 'vanilla', evilGate + '本卡走猩红线。', crabGear, evilFargo, hellstoneAfter('克苏鲁之脑'), 'victide'),
+    card('hive-mind', '腐巢意志', 1, 'cal', evilGate + '本卡按已击败世界吞噬怪的腐化线准备。', crabGear, evilFargo, sky, 'victide'),
+    card('perforators', '血肉宿主', 1, 'cal', evilGate + '本卡按已击败克苏鲁之脑的猩红线准备。', crabGear, evilFargo, sky, 'victide'),
+    card('cursed-coffin', '咒缚灵棺', 1, 'fargo', evilGate + '按已有邪恶镐准备。在沙漠金字塔的灵棺密室使用灵魂瓮。', crabGear, evilFargo, coffin, 'victide'),
     card('queen-bee', '蜂王', 1, 'vanilla', skyGate + '前往地下丛林蜂巢。', skyGear, midFargo, bee, 'victide'),
     card('skeletron', '骷髅王', 1, 'vanilla', skyGate + '夜晚到地牢入口对话。', skyGear, midFargo, abyss, 'victide',
       [source('深渊宝藏与探索条件', cal('指南/探索深渊'))]),
-    card('deerclops', '独眼巨鹿', 1, 'vanilla', skyGate + '雪原支线可独立安排。', skyGear, midFargo, deer, 'victide'),
+    card('deerclops', '独眼巨鹿', 1, 'vanilla', skyGate + '雪原支线可独立安排。', skyGear, lateFargo, deer, 'victide'),
     card('deviantt', '戴薇安', 1, 'fargo', dungeonGate + '使用戴薇安的诅咒挑战。', abyssGear, lateFargo, deviant, 'victide'),
     card('slime-god', '史莱姆之神', 1, 'cal', dungeonGate + '战后合成路线还需史莱姆王掉落的固化机。', abyssGear, lateFargo, slime, 'victide'),
     card('wall-of-flesh', '血肉墙', 1, 'vanilla', dungeonGate + '另按已击败史莱姆之神、已取得固化机准备。', wallGear, wallFargo, wall, 'statigel')

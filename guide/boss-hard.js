@@ -22,13 +22,34 @@
     clamWeapon("音波步枪"), clamWeapon("波塞冬"), clamWeapon("海贝法杖"), [kunai, titan]
   );
   const tungsten = fargo("钨魔石", "在邪恶祭坛用全套钨甲、钨宽剑、标尺和武士刀制作。命中可触发冲击波，适合近战和鞭击。");
-  const copper = fargo("铜魔石", "把铜甲全套、铜短剑、火花魔棒和霹雳法杖带到邪恶祭坛。暴击可引出额外闪电。");
+  const copper = fargo("铜魔石", "把铜甲全套、铜短剑、火花魔棒和地下沙漠宝箱的雷霆法杖带到邪恶祭坛。暴击可引出额外闪电。");
   const fossil = fargo("化石魔石", "在地下沙漠备齐化石甲、骨投刀、琥珀法杖和颌骨剑，到邪恶祭坛制作。致命伤时的复起适合练习首杀。");
   const spider = fargo("蜘蛛魔石", "在蛛丝洞刷黑隐士，以蜘蛛牙制蜘蛛甲、蜘蛛法杖和蜘蛛女王法杖，另取蛛丝吊索，在巫师出售的水晶球处合成。");
   const hallowed = fargo("神圣魔石", "三机械后备好神圣盔甲一套、仙灵铃铛、神圣骑枪和旅商的中士联盾，在水晶球合成。治疗药水附带的冲击波有助于盗贼争取走位空间。");
-  const basicFargo = lineup(tungsten, copper, copper, spider, fossil);
+  // 魔石要跟着矿物阶梯换代。钴／钯金入困难模式即可挖；秘银／山铜、精金／钛金按灾厄矿物重做逐只机械开放。
+  // 这些魔石都在水晶球合成，所以先让巫师入住；祭坛系的钨／铜／化石只作为没凑齐材料时的下位备选。
+  const crystal = "在巫师出售的水晶球合成。";
+  const cobalt = fargo("钴魔石", "用狱石镐开采钴矿炼锭，做整套钴盔甲。另到地下丛林刷古代钴盔甲三件，配 10 炸弹、10 雷管、10 手榴弹在邪恶祭坛做远古钴魔石，再备 10 甲虫炸弹，"+crystal+"起跳会引发爆炸，适合贴近后立刻脱离。本世界只有钯金时改做钯金魔石。");
+  const palladium = fargo("钯金魔石", "本世界生成钯金时，用狱石镐开采炼锭做整套钯金盔甲。另备蝙蝠棍、血腥僵尸掉的夺命杖和地下宝箱的绘画作品《地下奖励》，"+crystal+"造成伤害即获得快速再生，适合换血频繁的持久战。");
+  const mythril = fargo("秘银魔石", "首只机械 Boss 后用钴／钯金镐开采秘银，做整套秘银盔甲与秘银砧。另备血肉墙掉的发条式突击步枪、旅商的鳄鱼机关枪和玛瑙爆破枪，"+crystal+"停手 5 秒可蓄一次攻速爆发，正好配合躲完一轮再输出。本世界只有山铜时改做山铜魔石。");
+  const orichalcum = fargo("山铜魔石", "首只机械 Boss 后开采山铜，做整套山铜盔甲与山铜砧。另备火之花、寒霜之花和腐化／猩红宝箱的诅咒焰，"+crystal+"所有伤害都会放出花瓣，并让减益伤害提高，适合靠点燃和中毒输出的打法。");
+  const adamantite = fargo("精金魔石", "第二种机械 Boss 后开采精金，做整套精金盔甲与精金熔炉。另备地下丛林的三发猎枪、地下沙漠的四管霰弹枪和地狱的暗黑长枪，"+crystal+"连续射击会逐步提高射速（最多 30%），代价是散布变大，适合近距离压大型目标。");
+  const titanium = fargo("钛金魔石", "本世界生成钛金时，在第二种机械 Boss 后开采做整套钛金盔甲与钛金熔炉。另备水晶碎块做的吉克球、水晶风暴和魔晶碎块，"+crystal+"命中会追加碎晶攻击。");
+  const chlorophyte = fargo("叶绿魔石", "世纪之花后到地下丛林采叶绿矿，在叶绿提炼机炼锭做整套叶绿盔甲。另备丛林魔石、叶绿战锤与叶绿双刃刀，"+crystal+"把丛林阶段的机动延续到花后，近战与远程都能用。");
+  const turtle = fargo("海龟魔石", "世纪之花后用叶绿锭与地下丛林冰雪陆龟的海龟壳做整套海龟盔甲。另备仙人掌魔石、叶绿镋和叶列茨球，"+crystal+"高防御加反伤，适合需要贴近的近战与鞭击。");
+  const tiki = fargo("提基魔石", "世纪之花后让巫医入住，向他购买整套提基盔甲。另备吹箭筒、矮人法杖和海盗入侵的海盗法杖，"+crystal+"提高仆从栏与鞭子范围，是花后召唤的本职换代。");
+  const assassin = fargo("水晶刺客魔石", "击败史莱姆皇后集齐水晶刺客三件套，另备飞刀、棒棒独角兽和 50 个烟雾弹，"+crystal+"把冲刺与投掷手感一起带进来，是没有联动 DLC 时盗贼的本职上位。");
+  // 每场战斗给「当前阶段主选 + 上一级备选」，不再让开局魔石一路用到月亮领主。
+  const entryFargo = lineup(cobalt, palladium, copper, spider, fossil);
+  const cryoFargo = lineup(cobalt, palladium, copper, spider, fossil);
+  const mechFargoBase = lineup(mythril, orichalcum, mythril, spider, assassin);
+  const mechFallback = lineup(tungsten, copper, copper, spider, fossil);
+  const twoMechFargo = lineup(adamantite, titanium, adamantite, spider, assassin);
   const essence = (name, emblem, weapons, effect) =>
     fargo(name, "备齐血肉墙的"+emblem+"、5 个神圣锭和职业配方中的旧武器（含"+weapons+"），在工匠作坊合成。"+effect);
+  // 精华要等第三种机械开放神圣锭；在那之前用同期矿物魔石顶住本职格。
+  const preEssence = lineup(adamantite, titanium, adamantite, spider, hallowed);
+  const postFlowerFargo = lineup(turtle, chlorophyte, fargo("幽魂魔石","世纪之花后到地牢刷灵气，做整套幽灵甲，再从褴褛邪教徒法师取幽灵法杖。连同一枚化石魔石带到水晶球合成，兼顾灵魂治疗与一次复起。"), tiki, assassin);
   const essences = lineup(
     essence("野蛮人精华","战士徽章","链刀、冰雪刃","强化近战输出。"),
     essence("神射手精华","游侠徽章","蜂膝弓、地狱之翼弓","强化远程暴击与弹速。"),
@@ -43,7 +64,7 @@
     fargo("甲虫魔石","石巨人后用甲虫外壳升级海龟甲。另备甲虫翅膀、蜜蜂之翼和蝴蝶之翼，与整套甲虫甲在水晶球合成，获得攻守切换的甲虫增益。"),
     fargo("蘑菇魔石","花后向松露人买自动锤炼机做蘑菇矿盔甲。把全套、蘑菇长矛、丛林的乌兹冲锋枪和花后地牢的战术霰弹枪带到水晶球，给穿透弹幕补充伤害。"),
     fargo("幽魂魔石","花后地牢刷灵气制作幽灵甲，刷褴褛邪教徒法师取幽灵法杖。全套幽灵甲、法杖与化石魔石在水晶球合成，提供复起和灵魂治疗。"),
-    fargo("阴森魔石","南瓜月刷阴森木做整套阴森甲，并从南瓜王取乌鸦法杖。再收集日食的屠夫链锯、死神镰刀，在水晶球合成，给仆从附加镰刀攻击。"),
+    tiki,
     hallowed
   );
   const noMechs = "以血肉墙后、尚未击败机械三王为起点。沉沦之海武器另需荒漠灾虫与困难模式巨像蛤。";
@@ -68,7 +89,8 @@
     cal("渊海之灾","遗爵的武器池只覆盖原版四职业。盗贼下一件先取渊海之灾：在硫磺海再打渊海灾虫，刷这把能留下毒云的标枪。")
   );
   const mechFargo = Object.fromEntries(roles.map(role => {
-    const items = [basicFargo[role]];
+    const items = [mechFargoBase[role]];
+    if (mechFallback[role].name !== mechFargoBase[role].name) items.push(mechFallback[role]);
     if (role !== "rogue") items.push({...baronDrops[role],how:"可选支线。"+baronDrops[role].how});
     return [role,items];
   }));
@@ -139,7 +161,7 @@
   function card(id,name,group,stage,gate,calItems,fargoItems,upgrades,options={}) {
     const classes = Object.fromEntries(roles.map(role=>[role,{
       cal:wrap(calItems[role]),
-      fargo:stage===4 && role!=="rogue" ? [lateEnchants[role],...wrap(fargoItems[role])] : wrap(fargoItems[role]),
+      fargo:[...wrap(fargoItems[role]),...(stage===4 && role!=="rogue" ? [lateEnchants[role]] : [])],
       after:upgrades[role]
     }]));
     const url = group === "fargo" ? fargoWiki(name) : calWiki(name);
@@ -155,18 +177,18 @@
     return {id,name,group,stage,gate,classes,sources,dlc};
   }
   const list = [];
-  list.push(card("banished-baron","放逐遗爵","fargo",2,noMechs+"到海洋，将机械鱼饵扔进水中。",opening,basicFargo,baronDrops));
-  list.push(card("queen-slime","史莱姆皇后","vanilla",2,noMechs+"在神圣之地使用明胶水晶。",opening,basicFargo,lineup(
+  list.push(card("banished-baron","放逐遗爵","fargo",2,noMechs+"到海洋，将机械鱼饵扔进水中。",opening,entryFargo,baronDrops));
+  list.push(card("queen-slime","史莱姆皇后","vanilla",2,noMechs+"在神圣之地使用明胶水晶。",opening,entryFargo,lineup(
     vanilla("水晶刺客套装","从史莱姆皇后的掉落收集全套取得冲刺，用冲刺进出近战范围。可能需要多次挑战。","Crystal_Assassin_armor"),
     vanilla("明胶女式鞍","史莱姆皇后有概率掉落该坐骑，快速上下移动有助于射击时躲开冲撞。","Gelatinous_Pillion"),
     vanilla("明胶女式鞍","从史莱姆皇后的掉落中取得，改善纵向机动，让法师有更多安全回蓝窗口。","Gelatinous_Pillion"),
     vanilla("刃杖","史莱姆皇后可掉落刃杖。小刀仆从配鞭子标记能专注单体目标。","Blade_Staff"),
     vanilla("明胶女式鞍","从史莱姆皇后的掉落中取得，骑乘移动躲弹时可停手积蓄潜行。","Gelatinous_Pillion")
   )));
-  list.push(card("cryogen","极地之灵","cal",2,noMechs+"在雪原使用极寒之匙，保持在雪原内。",opening,basicFargo,cryoArms,{
+  list.push(card("cryogen","极地之灵","cal",2,noMechs+"在雪原使用极寒之匙，保持在雪原内。",opening,cryoFargo,cryoArms,{
     note:"极地之灵首杀生成寒元矿。开启灾厄矿物重做时，还需两种机械 Boss 后才能取得精金／钛金镐与相应熔炉；眼下先用本次掉落。"
   }));
-  list.push(card("aquatic-scourge","渊海灾虫","cal",2,"在硫磺海使用海鲜饵料。本路线已击败极地之灵与双子；若想更早挑战，可先用困难模式巨像蛤的武器。",afterCryogen,basicFargo,
+  list.push(card("aquatic-scourge","渊海灾虫","cal",2,"在硫磺海使用海鲜饵料。本路线已击败极地之灵与双子；若想更早挑战，可先用困难模式巨像蛤的武器。",afterCryogen,cryoFargo,
     answer("cal","渊海灾虫",["潜渊震荡者","巴淋诺提卡","水灌","深海权杖","渊海之灾"],[
       "渊海灾虫的随机近战掉落。提前挥向冲入射程的体节，准备后续机械战。",
       "从渊海灾虫刷取此弓，用木箭触发转化弹，覆盖宽大的目标。",
@@ -174,7 +196,7 @@
       "由渊海灾虫随机掉落，召出仆从后可腾出精力处理冲撞。",
       "从渊海灾虫刷取标枪。毒云能反复命中，适合接下来挑战毁灭者。"
     ])));
-  list.push(card("brimstone-elemental","硫磺火元素","cal",2,"本路线先打极地之灵、渊海灾虫及两种机械 Boss。用暗影之魂、混乱精华和污痕核心在地狱熔炉制焦炭玩偶，到硫火之崖使用。",afterTwoMechs,basicFargo,lineup(
+  list.push(card("brimstone-elemental","硫磺火元素","cal",2,"本路线先打极地之灵、渊海灾虫及两种机械 Boss。用暗影之魂、混乱精华和污痕核心在地狱熔炉制焦炭玩偶，到硫火之崖使用。",afterTwoMechs,twoMechFargo,lineup(
     cal("硫磺火矛","从硫磺火元素刷取此矛，拉开一点距离仍能维持近战输出。"),
     cal("地狱降临","硫磺火元素的随机枪械掉落。让旋转的枪身击中敌人装填，再右键发射会爆炸的能量球。"),
     cal("沸腾之火","从硫磺火元素的武器池取得，用硫火魔法攻击成群目标。"),
@@ -206,16 +228,16 @@
     fargo("术士精华","若本战补齐第三种机械，取 5 个神圣锭、召唤师徽章和旧召唤武器，在工匠作坊做精华增加仆从位。尚无神圣锭时沿用蜘蛛魔石。"),
     cal("命运之矛","每种机械魂各留 5 个。三机械齐后用腐脓标枪、7 个神圣锭和三种魂在困难模式砧升级；当前只有恐惧之魂时先保留。")
   ),{note:mechNote+"永恒模式额外掉落强化钢板，可直接装备。",overrides:{melee:{after:plating},magic:{after:plating},rogue:{after:plating}}}));
-  list.push(card("lifelight","飘渺游光","fargo",3,midGate+"此处按三机械后推荐强度，白天在神圣之地使用水晶圣像。",threeMech,essences,lineup(
+  list.push(card("lifelight","飘渺游光","fargo",3,midGate+"此处按三机械后推荐强度，白天在神圣之地使用水晶圣像。",threeMech,preEssence,lineup(
     fargo("附魔蕴生之剑","飘渺游光可掉落，作为下一次单体战的近战换装。"),
     fargo("曙光投射器","从飘渺游光的武器池刷取，留作远程对单输出。"),
     fargo("魔引凝晶","飘渺游光的随机法器掉落，取得后以魔法弹幕持续压制目标。"),
     fargo("爆炸妖精杖","从飘渺游光刷取，召唤爆炸妖精为下一场战斗增加持续伤害。"),
     cal("日影套装","游光的武器池只覆盖原版四职业。盗贼接着打灾厄之影，日食期间收集日影面纱，用面纱配神圣锭在困难模式砧做日影套，提升潜伏伤害。")
   )));
-  list.push(card("calamitas-clone","灾厄之影","cal",3,midGate+"夜间挑战，先备好硫火战场的移动空间。",threeMech,essences,cloneGear));
-  list.push(card("plantera","世纪之花","vanilla",3,midGate+"本路线先打灾厄之影；若先打花，可沿用上一卡的极地之灵武器。",flowerPre,essences,flowerAfter));
-  list.push(card("leviathan-anahita","利维坦和阿娜希塔","cal",3,afterFlowerGate+"在海面找到并击杀「？？？」引出战斗。",flowerPre,essences,leviGear));
+  list.push(card("calamitas-clone","灾厄之影","cal",3,midGate+"夜间挑战，先备好硫火战场的移动空间。",threeMech,preEssence,cloneGear));
+  list.push(card("plantera","世纪之花","vanilla",3,midGate+"本路线先打灾厄之影；若先打花，可沿用上一卡的极地之灵武器。",flowerPre,preEssence,flowerAfter));
+  list.push(card("leviathan-anahita","利维坦和阿娜希塔","cal",3,afterFlowerGate+"在海面找到并击杀「？？？」引出战斗。",flowerPre,postFlowerFargo,leviGear));
   const aureusGear = answer("cal","白金星舰",["星云鞭","极光烈焰","南极光羽","极光爆破","源野天光"],[
     "白金星舰随机掉落的近战连枷。借伸长的攻击距离准备神庙战。",
     "从白金星舰的远程武器掉落中取得，保持距离处理下一场目标。",
@@ -223,8 +245,8 @@
     "从白金星舰刷取召唤武器，在首领反复经过的位置增加输出。",
     "从白金星舰的盗贼武器掉落中取得，拉开距离再打下一轮投掷。"
   ]);
-  list.push(card("astrum-aureus","白金星舰","cal",3,afterFlowerGate+"夜间在星辉瘟疫使用星辉碎块。",flowerPre,essences,aureusGear));
-  list.push(card("golem","石巨人","vanilla",3,golemGate,golemPre,essences,hydro));
+  list.push(card("astrum-aureus","白金星舰","cal",3,afterFlowerGate+"夜间在星辉瘟疫使用星辉碎块。",flowerPre,postFlowerFargo,aureusGear));
+  list.push(card("golem","石巨人","vanilla",3,golemGate,golemPre,postFlowerFargo,hydro));
   list.push(card("plaguebringer-goliath","瘟疫使者歌莉娅","cal",4,lateGate+"去丛林使用瘟疫起动装置。",afterGolem,essences,plagueGear));
   list.push(card("empress-of-light","光之女皇","vanilla",4,lateGate+"夜间在地表神圣之地击杀七彩草蛉。此卡按夜战首杀准备。",afterGolem,essences,lineup(
     vanilla("星光","从光之女皇刷取，以连续的近战刺击攻击靠近的敌人。","Starlight"),

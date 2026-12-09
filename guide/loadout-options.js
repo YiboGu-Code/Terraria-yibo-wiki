@@ -61,6 +61,10 @@
     summon:v("小鬼法杖","邪恶首领后挖狱石，配黑曜石炼狱石锭并在砧上制作。小鬼可从远处发射火球。"),
     rogue:c("地狱飞剑","用邪恶镐采狱石，配黑曜石炼锭，再配灰烬木于铁砧或铅砧制作。适合在平台上移动投掷。")
   };
+  // 世界邪恶首领后的狱石召唤武器；其余职业沿用 w.evil。
+  w.hellSummon = classRow(role => role === "summon"
+    ? c("烬英法杖","用邪恶镐挖狱石，配黑曜石在地狱熔炉炼锭，再加灰烬木与火焰花在铁砧或铅砧制作。小鬼之外多一个能远程射火球的随从。")
+    : w.evil[role]);
   w.coffin = {
     ...hpDrop("cursed-coffin",["西西弗斯的笞刑","灵魂长弓","鎏金权杖","奥西里斯之沃壤","地狱飞剑"],
       ["与目标错身时挥击。","预瞄冲刺路线再放箭。","在退路上保持法术火力。","鞭击标记，让仆从集火。",""]),
@@ -140,9 +144,26 @@
   w.yharon = fromKit("exo-mechs",["焚灭天惩","巨龙之息","星火凤凰雨","巨龙七星灯","终曲黎明"]);
   const finaleLoot = bossId => classRow(role => {
     const boss = bosses.get(bossId), entry = boss.classes[role].after;
-    return item(entry.name,entry.how,cal(entry.name));
+    return item(entry.name,entry.how,entry.url || entry.source || cal(entry.name));
+  });
+  // 有些「战后首换」是饰品（精华、徽章、坐骑），不能当武器备选。
+  const kindOf = name => (window.ATLAS_WEAPONS || []).find(w => w.name === name)?.category;
+  const armsOnly = (bossId, fallback) => classRow(role => {
+    const entry = bosses.get(bossId).classes[role].after;
+    if (kindOf(entry.name) === "weapon") return item(entry.name, entry.how, entry.url || entry.source || cal(entry.name));
+    return fallback[role];
   });
   w.signus = finaleLoot("signus");
+  w.void = armsOnly("ceaseless-void", w.sun);
+  w.storm = armsOnly("storm-weaver", w.sun);
+  // 机械三王各自的掉落：本路线双子 → 毁灭者 → 机械骷髅王，后面的战斗应能选前面的产出。
+  w.twins = armsOnly("twins", w.ore);
+  w.destroyer = armsOnly("destroyer", w.twins);
+  w.prime = armsOnly("skeletron-prime", w.destroyer);
+  // 打某一柱时，另外三柱的武器已经可做；本柱自己的武器不算战前。
+  const otherPillar = skip => classRow(role => w.pillars[roles[(roles.indexOf(role) + 1) % roles.length] === w.pillars[skip]
+    ? roles[(roles.indexOf(role) + 2) % roles.length] : roles[(roles.indexOf(role) + 1) % roles.length]]);
+  w.pillarOther = {solar:otherPillar("melee"), vortex:otherPillar("ranged"), nebula:otherPillar("magic"), stardust:otherPillar("summon")};
   w.exo = finaleLoot("exo-mechs");
   w.witch = finaleLoot("supreme-calamitas");
 
@@ -177,6 +198,8 @@
   a.preEvil = {...a.start,rogue:acid};
   a.evil = {melee:molten,ranged:fossil,magic:meteor,summon:obsidian,rogue:acid};
   a.aero = roleArmor("天蓝套装","击败腐巢意志或血肉宿主后获取天蓝矿，炼天蓝锭并备羽毛，在铁砧或铅砧做胸甲、腿甲和职业头。",wings);
+  // 死灵盔甲要骷髅王之后才刷得到，不能出现在打骷髅王之前的备选里。
+  a.preSkeletron = {melee:molten,ranged:snow,magic:meteor,summon:bee,rogue:acid};
   a.bee = {melee:molten,ranged:necro,magic:meteor,summon:bee,rogue:acid};
   a.deviant = classRow(role => {
     if (role === "rogue") return a.evil.rogue;
@@ -233,8 +256,9 @@
   assign("eye-of-cthulhu giant-clam", [w.sand,w.explore,w.preBoss,w.squirrel,w.start], [a.victide,a.start,a.explore]);
   assign("crabulon horrible-hog", [w.sand,w.squirrel,w.explore,w.preBoss], [a.victide,a.preEvil,a.explore]);
   assign("eater-of-worlds brain-of-cthulhu", [w.fungus,w.sand,w.squirrel,w.explore], [a.victide,a.preEvil,a.explore]);
-  assign("hive-mind perforators cursed-coffin dark-mage", [w.evil,w.fungus,w.sand], [a.evil,a.victide,a.explore]);
-  assign("queen-bee skeletron deerclops", [w.sky,w.evil,w.coffin,w.fungus], [a.aero,a.evil,a.victide]);
+  // 召唤的狱石法杖（烬英法杖）与盗贼的地狱飞剑同档，都该在邪恶首领战后可选。
+  assign("hive-mind perforators cursed-coffin dark-mage", [w.evil,w.hellSummon,w.fungus,w.sand], [a.evil,a.victide,a.preEvil]);
+  assign("queen-bee skeletron deerclops", [w.sky,w.evil,w.coffin,w.fungus], [a.aero,a.evil,a.preSkeletron]);
   assign("deviantt", [w.abyss,w.dungeon,w.coffin,w.sky], [a.aero,a.bee,a.evil]);
   assign("slime-god", [w.abyss,w.dungeon,w.coffin,w.sky], [a.aero,a.deviant,a.bee,a.evil]);
   assign("wall-of-flesh", [w.gel,w.abyss,w.dungeon,w.coffin], [a.gel,a.deviant,a.bee,a.aero]);
@@ -243,11 +267,11 @@
     [w.ore,w.clam,w.gel], [a.metal,a.clam,a.gel]);
   assign("mechdusa", [w.ore,w.clam,w.ice], [a.metal,a.clam,a.crystal]);
   assign("twins", [w.ice,w.baron,w.ore,w.clam], [a.crystal,a.metal,a.clam]);
-  assign("aquatic-scourge ogre", [w.ice,w.ore,w.clam], [a.crystal,a.metal,a.clam]);
-  assign("destroyer cragmaw-mire", [w.aquatic,w.ore,w.ice], [a.crystal,a.metal,a.clam]);
-  assign("brimstone-elemental skeletron-prime", [w.aquatic,w.ice,w.ore], [a.daedalus,a.crystal,a.metal]);
-  assign("lifelight", [w.blood,w.aquatic,w.ice], [a.hallowed,a.daedalus,a.crystal]);
-  assign("calamitas-clone", [w.light,w.blood,w.aquatic,w.ice], [a.hallowed,a.daedalus,a.crystal]);
+  assign("aquatic-scourge ogre", [w.ice,w.twins,w.ore,w.clam], [a.crystal,a.metal,a.clam]);
+  assign("destroyer cragmaw-mire", [w.aquatic,w.twins,w.ore,w.ice], [a.crystal,a.metal,a.clam]);
+  assign("brimstone-elemental skeletron-prime", [w.aquatic,w.destroyer,w.twins,w.ice], [a.daedalus,a.crystal,a.metal]);
+  assign("lifelight", [w.prime,w.destroyer,w.aquatic,w.ice], [a.hallowed,a.daedalus,a.crystal]);
+  assign("calamitas-clone", [w.light,w.prime,w.destroyer,w.aquatic], [a.hallowed,a.daedalus,a.crystal]);
   assign("plantera", [w.shadow,w.light,w.blood,w.ice], [a.daedalus,a.hallowed,a.crystal]);
   assign("mothron mourning-wood pumpking", [w.shadow,w.blood,w.ice], [a.flower,a.hallowed,a.daedalus]);
   assign("leviathan-anahita astrum-aureus great-sand-shark everscream santa-nk1 ice-queen",
@@ -256,8 +280,13 @@
   assign("plaguebringer-goliath plaguebringer empress-of-light duke-fishron ravager betsy martian-saucer",
     [w.ocean,w.starship,w.jungle], [a.hydro,a.flowerPlus,a.hallowed]);
   assign("lunatic-cultist", [w.plague,w.ravager,w.starship], [a.hydro,a.flowerPlus,a.hallowed]);
-  assign("solar-pillar vortex-pillar nebula-pillar stardust-pillar astrum-deus",
-    [w.plague,w.ravager,w.ocean], [a.hydro,a.flowerPlus,a.hallowed]);
+  // 四柱各自为战：打某柱时另外三柱的武器已可做，本柱自己的武器不能算进战前。
+  assign("solar-pillar", [w.pillarOther.solar,w.plague,w.ravager], [a.hydro,a.flowerPlus,a.hallowed]);
+  assign("vortex-pillar", [w.pillarOther.vortex,w.plague,w.ravager], [a.hydro,a.flowerPlus,a.hallowed]);
+  assign("nebula-pillar", [w.pillarOther.nebula,w.plague,w.ravager], [a.hydro,a.flowerPlus,a.hallowed]);
+  assign("stardust-pillar", [w.pillarOther.stardust,w.plague,w.ravager], [a.hydro,a.flowerPlus,a.hallowed]);
+  // 星神游龙要留最后一柱激活信标，所以另外三柱的武器与破晓之光这类已可做的都算进来。
+  assign("astrum-deus", [w.pillars,w.plague,w.ravager], [a.hydro,a.flowerPlus,a.hallowed]);
   assign("moon-lord", [w.pillars,w.astral,w.plague], [a.astral,a.hydro,a.flowerPlus]);
   assign("profaned-guardians dragonfolly dungeon-guardian champion-timber champion-terra champion-earth champion-nature champion-life champion-spirit champion-death champion-will",
     [w.moonDrop,w.lunar,w.pillars], [a.moon,a.astral,a.hydro]);
@@ -265,7 +294,7 @@
   assign("ceaseless-void storm-weaver signus", [w.sun,w.dragon,w.lunar], [a.tarragon,a.moon,a.astral]);
   assign("polterghast", [w.signus,w.sun,w.dragon], [a.tarragon,a.moon,a.astral]);
   assign("old-duke colossal-squid eidolon-wyrm reaper-shark mauler nuclear-terror", [w.ghost,w.sun,w.signus], [a.bloodflare,a.tarragon,a.moon]);
-  assign("devourer-of-gods eridanus", [w.duke,w.ghost,w.signus], [a.bloodflare,a.tarragon,a.moon]);
+  assign("devourer-of-gods eridanus", [w.duke,w.ghost,w.signus,w.void,w.storm], [a.bloodflare,a.tarragon,a.moon]);
   assign("yharon", [w.dog,w.duke,w.ghost], [a.dog,a.bloodflare,a.tarragon]);
   assign("abominationn exo-mechs supreme-calamitas xb-hekate archmage-permafrost mutant",
     [w.yharon,w.dog,w.duke], [a.auric,a.dog,a.bloodflare]);

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 
 // Validate every class/encounter combination. In particular, a new side
 // encounter must have options and tactics before it can appear in the selector.
@@ -28,12 +29,23 @@ for (const [,path] of html.matchAll(/<script src="([^"]+)" defer><\/script>/g)) 
 const bosses = [...data.BOSS_EARLY,...data.BOSS_HARD,...data.BOSS_LATE,...data.BOSS_CHAMPIONS,...data.BOSS_EXTRA];
 const ids = new Set(bosses.map(b=>b.id));
 assert.equal(ids.size,bosses.length,"重复目标编号");
-const names = new Set(data.ATLAS_WEAPONS.flatMap(w=>[w.name,...w.aliases]));
+const names = new Set(data.ATLAS_WEAPONS.filter(w=>w.category==="weapon").flatMap(w=>[w.name,...w.aliases]));
+const illustrated = new Set(data.ATLAS_WEAPONS.flatMap(w=>[w.name,...w.aliases]));
+const resourceFolder = dirname([...html.matchAll(/<script src="([^"]*weapons\.js)" defer>/g)][0][1]);
 for (const w of data.ATLAS_WEAPONS) {
   assert.match(w.url,/^https:\/\//,w.name);
-  assert.ok(w.credit && w.image.startsWith("data:image/png;base64,"),w.name);
-  const png=Buffer.from(w.image.split(",")[1],"base64");
-  assert.equal(png.toString("ascii",1,4),"PNG",w.name);
+  assert.equal(w.kind,"wiki",w.name);
+  assert.ok(w.credit && w.width>0 && w.height>0,w.name);
+  const original = new URL(w.sourceImage), page = new URL(w.filePage);
+  assert.equal(original.protocol,"https:",w.name);
+  assert.ok(page.hostname.endsWith(".wiki.gg") && decodeURIComponent(page.pathname).includes("/File:"),w.name);
+  if (w.image.startsWith("assets/items/")) {
+    const bytes=await readFile(join(source,resourceFolder,w.image));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"),w.sha256,w.name);
+    assert.ok(bytes.toString("ascii",1,4)==="PNG" || bytes.toString("ascii",0,3)==="GIF",w.name);
+  } else {
+    assert.equal(w.image,w.sourceImage,w.name);
+  }
 }
 const roles=["melee","ranged","magic","summon","rogue"];
 let count=0;
@@ -58,16 +70,22 @@ for (const mode of ["base","dlc"]) {
       const options=data.ATLAS_LOADOUT_OPTIONS(boss.id,role,mode);
       const supplies=data.ATLAS_SUPPLIES(boss.id,role,mode);
       const accessories=data.ATLAS_ACCESSORIES(boss.id,role,mode);
-      for(const [items,min] of [[options.weapons,2],[options.armor,2],[accessories,3],[supplies.potions,3],[supplies.resources,1]]){
+      for(const [items,min] of [[options.weapons,2],[options.armor,2],[accessories,5],[supplies.potions,3],[supplies.food,2],[supplies.stations,1],[supplies.ammo,1]]){
         assert.ok(new Set(items.map(i=>i.name)).size>=min,key+" 缺少备选");
         for(const item of items) assert.ok(item.how && /^https:\/\//.test(item.url || item.source || ""),key+" "+item.name);
       }
       for (const w of options.weapons) assert.ok(names.has(w.name),key+" 未配武器图标 "+w.name);
+      // Every item the page renders must carry a wiki icon, not just the weapons.
+      const build = {...boss.classes[role],...(mode==="dlc"?boss.dlc?.classes?.[role]:{})};
+      const shown = [...(build.cal||[]),...(build.fargo||[]),...options.weapons,...options.armor,
+        ...accessories,...supplies.potions,...supplies.resources,...(supplies.food||[]),...(supplies.drink||[]),...(supplies.stations||[]),...(supplies.flasks||[]),...(supplies.ammo||[]),
+        ...(build.after?[build.after]:[]),...(build.afterFargo?[build.afterFargo]:[])];
+      for (const it of shown) assert.ok(illustrated.has(it.name),key+" 缺图标 "+it.name);
       assert.ok(tactics.classes[role],key);
       data.location.hash="#loadout?class="+role+"&mode="+mode+"&boss="+boss.id;
       events.get("hashchange")();
       const page=element("main").innerHTML;
-      for(const part of ['id="kit-weapons"','id="kit-armor"','id="kit-accessories"','id="kit-potions"','id="kit-resources"','id="fight-tactics"','id="first-drop"']){
+      for(const part of ['id="kit-weapons"','id="kit-armor"','id="kit-accessories"','id="kit-potions"','id="kit-food"','id="kit-stations"','id="kit-ammo"','id="fight-tactics"','id="first-drop"']){
         assert.ok(page.includes(part),key+" "+part);
       }
       assert.ok(page.includes('class="weapon-name"') && data.document.title.includes(boss.name),key);

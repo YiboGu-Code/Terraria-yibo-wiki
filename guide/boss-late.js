@@ -85,6 +85,21 @@
   const dlcAccessories = [...pillarAccessories.slice(0, 4), outlaw];
   const cosmos = item('宇宙之力', '先击败宇宙英灵，凑齐流星、巫师、耀斑、星旋、星云、星尘六种魔石，再用 5 波江水晶在宇宙坩埚合成。停手释放环绕卫星，拾取强化球。');
   const dlcCosmos = item('宇宙之力', '击败神明吞噬者与宇宙英灵，留存宇宙锭和 5 波江水晶，补齐流星、巫师及四柱魔石，在宇宙坩埚按联动配方合成。');
+  // 月后到神吞之间，四柱魔石配本职职业之魂；宇宙之力要等宇宙英灵的波江水晶，不能提前列入战前。
+  // 职业之魂在月亮领主后即可合成：只吃本职精华、职业饰品与花后／公爵武器，不需要憎恶能量。
+  const soulStation = '在宇宙坩埚合成。宇宙坩埚由多功能中心、元素组装台、金浸染缸、困难模式熔炉与砧、书架、水晶球、自动锤炼机等工作站合制，月亮领主后即可备齐。';
+  const classSouls = [
+    item('狂战士之魂', '备野蛮人精华、毒刺项链、悠悠球袋、烈火手套、狂战士手套、天界贝壳、致胜炮、冰雪镰刀、滴滴怪致残者、腐化者之戟、克拉肯球、猪鲨链球、天龙之怒、北极，以及天顶剑。' + soulStation + '整合近战增伤、攻速与击退，是月后到犽戎之间的本职主饰品。'),
+    item('神枪手之魂', '备神射手精华、熔火箭袋、潜行者箭袋、侦察镜、飞镖手枪、巨兽鲨、脉冲弓、钉枪、食人鱼枪、狙击步枪、海啸、尖桩发射器、精灵熔枪、外星霰弹枪与喜庆弹射器Mk2。' + soulStation + '整合远程增伤、弹速与弹药节约。'),
+    item('大巫师之魂', '备学徒精华、魔力斗篷、磁花、奥术花、天界手铐、天界徽章、蛇发女妖头、血荆棘、磁球、彩虹枪、双足翼龙怒气、星星吉他、利刃台风与激光机枪。' + soulStation + '整合魔力续航与魔法增伤。'),
+    item('咒术师之魂', '备术士精华、武僧腰带、侍卫护盾、女猎人圆盾、学徒围巾、矮人项链、甲虫莎草纸、刃杖、魔眼法杖、致命球法杖、沙漠虎杖、寒霜九头蛇法杖与暴风雨法杖。' + soulStation + '整合仆从栏、鞭子范围与召唤增伤。'),
+    item('忍者魔石', '击杀史莱姆王集齐忍者套装，带上稽古衣、100 手里剑和 100 投刀，到恶魔或猩红祭坛合成。移动较慢时弹速上升，弹速又提高这次投掷的暴击率。没有联动 DLC 时，它一路用到宇宙之力做成为止。')
+  ];
+  // 宇宙之力已经把四柱魔石整合进一格，第二格给本职精华（盗贼给忍者魔石），不再重复列四柱魔石。
+  const cosmosWithSoul = essences.map(essence => [cosmos, essence]);
+  const dlcCosmosWithSoul = essences.map((essence, i) => [dlcCosmos, i === 4 ? outlaw : essence]);
+  const soulAccessories = pillarAccessories.map((entry, i) => i === 4 ? entry : [entry, classSouls[i]]);
+  const dlcSoulAccessories = dlcAccessories.map((entry, i) => i === 4 ? entry : [entry, classSouls[i]]);
   const elements = item('元素之力', '亵渎天神后取 4 神圣晶石，配天蓝、代达罗斯、掠夺者和渊泉四种魔石，在宇宙坩埚合成。可按战况切换形态。');
   const universe = item('寰宇之魂', '将狂战士之魂、神枪手之魂、巫师之魂、召唤之魂与 10 个憎恶能量在宇宙坩埚合成，把四种职业魂的效果合进同一格。');
   const dlcUniverse = item('寰宇之魂', '在宇宙坩埚用四种原版职业对应的职业之魂、流浪者之魂、10 憎恶能量，以及星流巨械的 5 星流棱晶、至尊女巫的 5 湮灭余烬合成。');
@@ -104,7 +119,7 @@
 
   const cards = (weapons, armor, accessories, after) => byRole(i => ({
     cal: [weapons[i], armor[i]].filter(Boolean),
-    fargo: [accessories[i]],
+    fargo: (Array.isArray(accessories[i]) ? accessories[i] : [accessories[i]]).filter(Boolean),
     after: after[i]
   }));
   const extras = (cards, extra) => byRole(i => ({ ...cards[roles[i]], fargo: [...cards[roles[i]].fargo, extra] }));
@@ -163,21 +178,21 @@
     {
       id: 'profaned-guardians', name: '亵渎守卫', stage: 5, group: 'cal',
       gate: '先击败月亮领主并保留夜明锭和四柱碎片。白天在神圣之地或地狱使用亵渎碎片召唤三名守卫。',
-      classes: cards(moonWeapons, earlyArmor, essences, guardianDrops),
+      classes: cards(moonWeapons, earlyArmor, pillarAccessories, guardianDrops),
       dlc: { note: '盗贼可把投掷武器与徽章做成联动职业精华。', classes: { rogue: { fargo: [outlaw] } } },
       sources: [cal('亵渎守卫'), cal('聚魂圣物'), moonGuide, essencesSource, fargo('忍者魔石', 'Ninja_Enchantment'), outlawSource]
     },
     {
       id: 'dragonfolly', name: '痴愚金龙', stage: 5, group: 'cal',
       gate: '建议月亮领主后在丛林使用奇异信息素。可与亵渎守卫交换顺序，掉落的闪耀金羽可留给犽戎的召唤物。',
-      classes: cards(moonWeapons, earlyArmor, essences, dragon),
+      classes: cards(moonWeapons, earlyArmor, pillarAccessories, dragon),
       dlc: { note: '如果是永恒＋复仇的射手，除武器外，宝藏袋里的痴愚金龙干细胞也能强化远程命中。', classes: { rogue: { fargo: [outlaw] } } },
       sources: [cal('痴愚金龙'), cal('闪耀金羽'), cal('悖论增幅器'), cal('痴愚金龙干细胞'), essencesSource, outlawSource]
     },
     {
       id: 'providence', name: '亵渎天神，普罗维登斯', stage: 5, group: 'cal',
       gate: '先击败亵渎守卫，取亵渎晶核。首次挑战宜在白天的神圣之地或地狱使用晶核。',
-      classes: withRelic(cards(moonWeapons, earlyArmor, essences, providenceDrops)),
+      classes: withRelic(cards(moonWeapons, earlyArmor, pillarAccessories, providenceDrops)),
       dlc: { note: '这次胜利会开放需要神圣晶石的联动之力。先取得本职武器，再保留晶石。', classes: { rogue: { fargo: [outlaw] } } },
       sources: [cal('亵渎天神，普罗维登斯'), cal('聚魂圣物'), moonGuide, essencesSource, outlawSource]
     },
@@ -187,63 +202,63 @@
     {
       id: 'polterghast', name: '噬魂幽花', stage: 6, group: 'cal',
       gate: '本路线先击败亵渎天神、制作龙蒿护甲。首战可在月后地牢击杀 30 个幻魂触发；也可用 50 灵质与 25 木材在秘银砧或山铜砧制死灵魂炬召唤。',
-      classes: cards(providenceDrops, tarragon, pillarAccessories, ghostDrops),
-      dlc: { note: '若已备好宇宙坩埚，可把神圣晶石和四种灾厄魔石做成元素之力。', classes: extras(cards(providenceDrops, tarragon, dlcAccessories, ghostDrops), elements) },
+      classes: cards(providenceDrops, tarragon, soulAccessories, ghostDrops),
+      dlc: { note: '若已备好宇宙坩埚，可把神圣晶石和四种灾厄魔石做成元素之力。', classes: extras(cards(providenceDrops, tarragon, dlcSoulAccessories, ghostDrops), elements) },
       sources: [cal('噬魂幽花'), cal('亵渎天神，普罗维登斯'), cal('龙蒿套装'), pillarSource, fargo('元素之力', 'Force_of_the_Elements'), outlawSource]
     },
     {
       id: 'old-duke', name: '硫海遗爵', stage: 6, group: 'cal',
       gate: '击败噬魂幽花，回到硫磺海完成第三阶段酸雨，遗爵将随龙卷生成。也可用血蠕虫作饵在硫磺海垂钓。',
-      classes: postGhost(pillarAccessories, dukeRewards),
-      dlc: { note: '第三阶段酸雨的首领可在挑战神明吞噬者前击败。本路线沿用龙蒿阶段的联动之力与幽花后的本职装备。', classes: extras(postGhost(dlcAccessories, dukeRewards), elements) },
+      classes: postGhost(soulAccessories, dukeRewards),
+      dlc: { note: '第三阶段酸雨的首领可在挑战神明吞噬者前击败。本路线沿用龙蒿阶段的联动之力与幽花后的本职装备。', classes: extras(postGhost(dlcSoulAccessories, dukeRewards), elements) },
       sources: [cal('硫海遗爵'), cal('酸雨'), cal('噬魂幽花'), cal('血炎套装'), pillarSource, fargo('元素之力', 'Force_of_the_Elements')]
     },
     {
       id: 'devourer-of-gods', name: '神明吞噬者', stage: 6, group: 'cal',
       gate: '本路线先击败噬魂幽花与神明吞噬者的三名仆从。三名仆从的材料可合宇宙之虫，持它召唤本体。三名仆从属于推荐顺序，月后也可按另一条配方制作宇宙之虫。',
-      classes: postGhost(pillarAccessories, devourerDrops),
-      dlc: { note: '宇宙英灵安排在本战之后。先用亵渎天神阶段可做的元素之力，留出宇宙锭供战后合成。', classes: extras(postGhost(dlcAccessories, devourerDrops), elements) },
+      classes: postGhost(soulAccessories, devourerDrops),
+      dlc: { note: '宇宙英灵安排在本战之后。先用亵渎天神阶段可做的元素之力，留出宇宙锭供战后合成。', classes: extras(postGhost(dlcSoulAccessories, devourerDrops), elements) },
       sources: [cal('神明吞噬者'), cal('噬魂幽花'), cal('血炎套装'), pillarSource, fargo('元素之力', 'Force_of_the_Elements'), balance]
     },
     {
       id: 'eridanus', name: '宇宙英灵厄里达诺斯', stage: 6, group: 'fargo',
       gate: 'Fargo 侧在月亮领主后可准备唤灵魔符，去太空使用。本路线建议先完成亵渎天神与噬魂幽花，再回头收集宇宙魔石。',
-      classes: postGhost(pillarAccessories, same(cosmos)),
-      dlc: { stage: 7, gate: '先击败神明吞噬者、备好宇宙锭与新护甲，再去太空挑战宇宙英灵。', note: '联动把宇宙英灵安排在神吞后，宇宙之力的合成也需要宇宙锭。', classes: extras(postDevourer(dlcAccessories, same(dlcCosmos)), elements) },
+      classes: postGhost(soulAccessories, same(cosmos)),
+      dlc: { stage: 7, gate: '先击败神明吞噬者、备好宇宙锭与新护甲，再去太空挑战宇宙英灵。', note: '联动把宇宙英灵安排在神吞后，宇宙之力的合成也需要宇宙锭。', classes: extras(postDevourer(dlcSoulAccessories, same(dlcCosmos)), elements) },
       sources: [fargo('宇宙英灵', 'Eridanus'), cosmosSource, cal('噬魂幽花'), cal('神明吞噬者'), pillarSource, balance]
     },
     {
       id: 'yharon', name: '重生之龙，犽戎', stage: 7, group: 'cal',
       gate: '先击败神明吞噬者，并按本路线完成宇宙英灵。用宇宙锭、强化事件材料备齐装备，在地表使用圣佑烬昭龙蛋召唤犽戎。',
-      classes: postDevourer(same(cosmos), yharonDrops),
-      dlc: { note: '在神吞和宇宙英灵之后准备这场战斗。犽戎的掉落与圣金源矿决定接下来的憎恶和两场灾厄终局战配装。', classes: postDevourer(same(dlcCosmos), yharonDrops) },
+      classes: postDevourer(soulAccessories, yharonDrops),
+      dlc: { note: '在神吞和宇宙英灵之后准备这场战斗。犽戎的掉落与圣金源矿决定接下来的憎恶和两场灾厄终局战配装。', classes: postDevourer(dlcSoulAccessories, yharonDrops) },
       sources: [cal('重生之龙，犽戎'), cal('弑神者套装'), cal('始源林海套装'), cosmosSource, balance]
     },
     {
       id: 'abominationn', name: '憎恶', stage: 7, group: 'fargo',
       gate: '先取得宇宙英灵的坩埚和魔石。此处按灾厄侧已击败犽戎来配装，准备憎恶诅咒后在空旷场地使用。',
-      classes: postYharon(same(cosmos), same(universe)),
+      classes: postYharon(cosmosWithSoul, same(universe)),
       dlc: { gate: '先击败宇宙英灵、神明吞噬者与犽戎。取犽戎后开放的圣金源锭，按联动配方制作憎恶诅咒。', note: '四职业可直接用永恒专属憎恶手杖。盗贼若已经存齐其他组件，优先把本次的憎恶能量做成流浪者之魂。', classes: postYharon(same(dlcCosmos), [abomWand, abomWand, abomWand, abomWand, vagabond]) },
       sources: [fargo('憎恶', 'Abominationn_(boss)'), universeSource, fargo('憎恶手杖', 'Abominable_Wand'), vagabondSource, cal('重生之龙，犽戎'), armorSource, balance]
     },
     {
       id: 'exo-mechs', name: '星流巨械', stage: 7, group: 'cal',
       gate: '先击败犽戎，并按本路线取得宇宙之力。完成嘉登实验室图纸破译、装好密码破译器并联系嘉登。可先打本战或至尊女巫。',
-      classes: postYharon(same(cosmos), exoDrops),
-      dlc: { note: '两场灾厄终局战可交换顺序。寰宇之魂需要两边的材料；首杀本战前可继续佩戴宇宙之力。', classes: postYharon(same(dlcCosmos), exoDrops) },
+      classes: postYharon(cosmosWithSoul, exoDrops),
+      dlc: { note: '两场灾厄终局战可交换顺序。寰宇之魂需要两边的材料；首杀本战前可继续佩戴宇宙之力。', classes: postYharon(dlcCosmosWithSoul, exoDrops) },
       sources: [cal('星流巨械'), cal('嘉登熔炉'), cal('耀界之光'), armorSource, cosmosSource, vagabondSource, balance]
     },
     {
       id: 'supreme-calamitas', name: '至尊女巫，灾厄', stage: 7, group: 'cal',
       gate: '先击败犽戎，并按本路线取得宇宙之力。携带灾厄尘，右键诅咒祭坛召唤。即使还没击败星流巨械，也可按此配装开打。',
-      classes: postYharon(same(cosmos), supremeDrops),
-      dlc: { note: '收好湮灭余烬。若星流巨械也已击败，可再把它与星流棱晶、职业之魂等合成寰宇之魂。', classes: postYharon(same(dlcCosmos), supremeDrops) },
+      classes: postYharon(cosmosWithSoul, supremeDrops),
+      dlc: { note: '收好湮灭余烬。若星流巨械也已击败，可再把它与星流棱晶、职业之魂等合成寰宇之魂。', classes: postYharon(dlcCosmosWithSoul, supremeDrops) },
       sources: [cal('至尊女巫，灾厄'), cal('重生之龙，犽戎'), armorSource, cosmosSource, vagabondSource, balance]
     },
     {
       id: 'mutant', name: '突变体', stage: 7, group: 'fargo',
       gate: '基础同开时可在憎恶后独立完成 Fargo 线。本卡按已击败宇宙英灵、憎恶和犽戎，尚未打至尊女巫来备装。用憎恶巫毒娃娃召唤时，确认城镇突变体与憎恶都存活，再将娃娃投入熔岩。',
-      classes: postYharon(same(universe), normalMutantTarget),
+      classes: postYharon(cosmosWithSoul, normalMutantTarget),
       dlc: { gate: '本终局路线先击败憎恶、星流巨械与至尊女巫，用齐双方材料的装备挑战永恒突变体。', note: 'DLC 默认联动路线将魔影锭排在永恒突变体之后。此战的两边武器、古圣金源套装与寰宇之魂都可提前取得。', classes: cards(supremeDrops, auric, same(dlcUniverse), same(mutantEye)) },
       sources: [fargo('突变体', 'Mutant_(boss)'), fargo('突变之眼', 'Mutant_Eye'), universeSource, vagabondSource, cal('至尊女巫，灾厄'), cal('星流巨械'), balance]
     }
