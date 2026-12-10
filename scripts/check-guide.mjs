@@ -70,10 +70,26 @@ for (const mode of ["base","dlc"]) {
       const options=data.ATLAS_LOADOUT_OPTIONS(boss.id,role,mode);
       const supplies=data.ATLAS_SUPPLIES(boss.id,role,mode);
       const accessories=data.ATLAS_ACCESSORIES(boss.id,role,mode);
-      for(const [items,min] of [[options.weapons,2],[options.armor,2],[accessories,5],[supplies.potions,3],[supplies.food,2],[supplies.stations,1],[supplies.ammo,1]]){
+      for(const [items,min] of [[options.weapons,2],[options.armor,2],[accessories,5],[supplies.potions,3],[supplies.food,2],[supplies.stations,1]]){
         assert.ok(new Set(items.map(i=>i.name)).size>=min,key+" 缺少备选");
         for(const item of items) assert.ok(item.how && /^https:\/\//.test(item.url || item.source || ""),key+" "+item.name);
       }
+      // 弹药按所用武器推导：近战／魔法／召唤不带弹药，只有用到弹药的武器才要求备弹。
+      const AMMO_NAME=/子弹|木箭|火箭|橡实|凝胶|废料|钱币|坠落之星|飞刀|飞镖/;
+      const ammoNames=new Set((supplies.ammo||[]).map(i=>i.name));
+      const usesAmmo=[...options.weapons,...(boss.classes[role].cal||[]),...(boss.classes[role].fargo||[])]
+        .some(w=>data.ATLAS_AMMO_BY_WEAPON.has(w.name));
+      for(const it of supplies.ammo||[]) assert.ok(AMMO_NAME.test(it.name),key+" 非弹药进了弹药栏 "+it.name);
+      if(usesAmmo) assert.ok(ammoNames.size>=1,key+" 用到弹药却没有备弹");
+      // 同一件补给不该同时出现在两个分类里（熟鱼曾同时列在食物与弹药）。
+      const buckets=[["potions",supplies.potions],["food",supplies.food||[]],["drink",supplies.drink||[]],
+        ["stations",supplies.stations||[]],["flasks",supplies.flasks||[]],["ammo",supplies.ammo||[]],["misc",supplies.misc||[]]];
+      const owner=new Map();
+      for(const [label,list] of buckets) for(const it of list){
+        if(owner.has(it.name)) assert.equal(owner.get(it.name),label,key+" 补给重复分类 "+it.name);
+        owner.set(it.name,label);
+      }
+      for(const it of supplies.misc||[]) assert.ok(it.how && /^https:\/\//.test(it.url || it.source || ""),key+" "+it.name);
       for (const w of options.weapons) assert.ok(names.has(w.name),key+" 未配武器图标 "+w.name);
       // Every item the page renders must carry a wiki icon, not just the weapons.
       const build = {...boss.classes[role],...(mode==="dlc"?boss.dlc?.classes?.[role]:{})};
@@ -85,9 +101,12 @@ for (const mode of ["base","dlc"]) {
       data.location.hash="#loadout?class="+role+"&mode="+mode+"&boss="+boss.id;
       events.get("hashchange")();
       const page=element("main").innerHTML;
-      for(const part of ['id="kit-weapons"','id="kit-armor"','id="kit-accessories"','id="kit-potions"','id="kit-food"','id="kit-stations"','id="kit-ammo"','id="fight-tactics"','id="first-drop"']){
+      for(const part of ['id="kit-weapons"','id="kit-armor"','id="kit-accessories"','id="kit-potions"','id="kit-food"','id="kit-stations"','id="fight-tactics"','id="first-drop"']){
         assert.ok(page.includes(part),key+" "+part);
       }
+      // 弹药与其他补给只在有内容时成栏。
+      if((supplies.ammo||[]).length) assert.ok(page.includes('id="kit-ammo"'),key+' id="kit-ammo"');
+      if((supplies.misc||[]).length) assert.ok(page.includes('id="kit-misc"'),key+' id="kit-misc"');
       assert.ok(page.includes('class="weapon-name"') && data.document.title.includes(boss.name),key);
       count++;
     }

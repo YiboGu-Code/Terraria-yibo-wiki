@@ -3,22 +3,7 @@
 // interwiki link; English-only pages are already usable as-is.
 import fs from 'node:fs';
 import vm from 'node:vm';
-
-const HOSTS = { cal: 'calamitymod.wiki.gg', fargo: 'fargosmods.wiki.gg', vanilla: 'terraria.wiki.gg' };
-const UA = { 'User-Agent': 'TerraAtlasGuide/1.0 (static guide icon sync)' };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function api(host, params) {
-  const q = new URLSearchParams({ ...params, format: 'json' });
-  for (let i = 0; i < 5; i++) {
-    try {
-      const r = await fetch(`https://${host}/api.php?${q}`, { headers: UA });
-      if (r.ok) { const j = await r.json(); if (j.query) return j; }
-    } catch {}
-    await sleep(2000 * (i + 1));
-  }
-  throw new Error('api failed: ' + host + ' ' + q);
-}
+import { api, getHtml, HOSTS, sleep } from './wiki-api.mjs';
 
 function loadGuide() {
   const d = { URL, URLSearchParams, location: { hash: '' }, addEventListener() {}, localStorage: { getItem: () => null },
@@ -73,9 +58,7 @@ const manual = fs.existsSync(new URL('./icon-data/icon-manual.json',import.meta.
 // but each zh page carries an interlanguage anchor pointing at the English article.
 async function englishViaPage(host, page) {
   try {
-    const r = await fetch(`https://${host}/zh/wiki/${encodeURIComponent(page)}`, { headers: UA });
-    if (!r.ok) return null;
-    const html = await r.text();
+    const html = await getHtml(`https://${host}/zh/wiki/${encodeURIComponent(page)}`);
     const re = new RegExp('href="https://' + host.replace(/\./g, '\\.') + '/wiki/([^"#]+)"[^>]*hreflang="en"');
     const m = html.match(re);
     return m ? decodeURIComponent(m[1]).replace(/_/g, ' ') : null;

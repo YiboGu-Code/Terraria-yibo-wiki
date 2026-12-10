@@ -242,7 +242,8 @@
       ["drink","酒水","spark",supplies.drink||[]],
       ["stations","场地增益","flag",supplies.stations||[]],
       ["flasks","武器灌注","sword",supplies.flasks||[]],
-      ["ammo","弹药与补给","pack",supplies.ammo||[]]
+      ["ammo","弹药","pack",supplies.ammo||[]],
+      ["misc","其他补给","gem",supplies.misc||[]]
     ];
     if (mounts.length) sections.splice(2,0,["mounts","坐骑","route",mounts]);
     return sections.filter(([,,,list])=>list.length).map(([key,label,symbol,list])=>{
@@ -284,7 +285,8 @@
       drink:"麦芽酒与清酒给「微醺」：近战三项加成，代价是 4 点防御，只有近战与鞭击值得喝。果汁类属于饱食，不与微醺冲突。",
       stations:"放置后右键或站在范围内取得，不占使用次数，多人可共享。开战前先摆好。",
       flasks:"灌注给近战、鞭击与灾厄盗贼攻击附加减益，一次只能维持一种。",
-      ammo:"按实际使用的武器与职业机制取用。"
+      ammo:"按实际使用的武器与职业机制取用。",
+      misc:"机动与召唤类补给，按这场战斗的场地和职业机制取用。"
     };
     // 饰品按槽位展示：每槽一个标题，主选在前，备选折在后面。
     if (group.rows) {

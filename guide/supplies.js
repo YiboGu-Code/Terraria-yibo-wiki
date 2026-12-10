@@ -69,7 +69,7 @@
     if (sulphur.has(id)) return supplies.sulphur;
     if (hell.has(id)) return supplies.obstacle;
     if (id === "giant-clam" || id === "giant-clam-hardmode") return supplies.gills;
-    if (id === "banished-baron") return item("水下阶段补给位","首阶段 Boss 会提供水下呼吸与机动，出水还会受伤。省下鱼鳃药，把补给位给铁皮或耐力；转阶段后可再利用水面上方。",f("Banished_Baron"));
+    if (id === "banished-baron") return item("脚蹼","首阶段 Boss 会提供水下呼吸与机动，出水还会受伤。宝箱里的脚蹼补水中位移，省下鱼鳃药，把补给位给铁皮或耐力；转阶段后可再利用水面上方。");
     if (id === "ice-queen") return supplies.ice;
     if (dark.has(id)) return supplies.lit;
     if (endurance.has(id) && stage < 2) return supplies.endurance;
@@ -89,6 +89,8 @@
   };
   const ammoByWeapon = new Map(Object.entries(ammoTypes).flatMap(([type,names]) =>
     names.split(" ").map(name=>[name,type])));
+  // 让校验脚本用同一份「武器→弹药」对照，而不是靠名字猜。
+  window.ATLAS_AMMO_BY_WEAPON = ammoByWeapon;
   function weaponGroups(names) {
     const groups = new Map();
     for (const name of new Set(names)) {
@@ -143,15 +145,17 @@
     const covered = weaponGroups(names);
     const potions = [healthPotion(stage,bossId), stage < 2 ? supplies.iron : supplies.endurance];
     const resources = [];
+    // 弹药跟着实际列出的武器走，而不是跟着职业：四柱推荐的是「别职」的柱武器，
+    // 近战也会拿到星旋机枪，那一份子弹不能漏。
+    for (const [type, weapons] of covered) resources.push(ammunition(type,weapons,stage));
+    if (stage>=2 && ["bullet","arrow","gel","rocket"].some(type=>covered.has(type)))
+      resources.push(item("弹药箱","困难模式向军火商购买，放置后右键取得节弹增益。适合使用有限弹药练习首杀；无尽箭袋、无尽火枪袋不必为节弹专门购买。",v("Ammo_Box")));
     const env = contextSupply(bossId,stage);
     if (env===supplies.abyss || bossId==="banished-baron") resources.push(env);
     else potions.push(env);
     if (stage >= 2 && env !== supplies.life && !abyss.has(bossId)) potions.push(supplies.life);
     if (role === "ranged") {
       potions.push(covered.has("arrow") ? supplies.archery : supplies.reserve);
-      for (const [type, weapons] of covered) resources.push(ammunition(type,weapons,stage));
-      if (stage>=2 && ["bullet","arrow","gel","rocket"].some(type=>covered.has(type)))
-        resources.push(item("弹药箱","困难模式向军火商购买，放置后右键取得节弹增益。适合使用有限弹药练习首杀；无尽箭袋、无尽火枪袋不必为节弹专门购买。",v("Ammo_Box")));
     } else if (role === "magic") {
       potions.push(supplies.magic,supplies.manaRegen);
       resources.push(stage < 2 ? supplies.lesserMana : supplies.greaterMana);
@@ -178,7 +182,8 @@
         resources.push(supplies.fire);
       }
     }
-    resources.push(supplies.food);
+    // 食物按阶段由上面的 food 分档给出；这里不再追加熟鱼，否则高阶段会同时列出
+    // 低档食物，而饱食只生效最高一档。
     resources.push(item("篝火","用木材和火把制作，战前放在能覆盖主要走位区的位置。多人可共享恢复增益；长跑道沿途设置时，同种增益只生效一次。",v("Campfires")));
     if (stage>0) resources.push(item("红心灯笼","用多余的生命水晶和链条制作，挂在战场上方的实心物块下。先提升自己的生命上限，再用富余水晶布置；可与篝火的恢复效果叠加。",v("Heart_Lantern")));
     if (!earlyCrimson.has(bossId) || role === "summon") potions.push(supplies.wrath);
@@ -218,15 +223,28 @@
       extra.push(B.calPotions.gravityNormalizer);
     if (role === "magic" && stage >= 3) extra.push(B.calPotions.astralInjection);
     if (stage >= 6) extra.push(B.calPotions.ceaselessHunger);
-    // 把原来的 resources 拆成弹药／灌注／其他，场地增益已单列。
+    // 把原来的 resources 拆成弹药／灌注／场地增益／其他补给。分类以图标库登记的
+    // category 为准，名字只作兜底：否则熟鱼会同时出现在食物与弹药，脚蹼会被当成弹药。
     const stationNames = new Set(["篝火","红心灯笼","利器站","施法桌","弹药箱","水晶球","战争桌"]);
     const flaskNames = new Set(["烈火瓶","灵液瓶","诅咒焰瓶","圣火瓶"]);
+    const kindOf = new Map((window.ATLAS_WEAPONS || []).map(w => [w.name, w.category]));
+    const AMMO_NAME = /子弹|木箭|火箭|橡实|凝胶|废料|钱币|坠落之星|飞刀|飞镖/;
+    // 只去掉真正重复的条目：熟鱼已由 food 给出，场地增益已单列。魔力药水不在
+    // potions 里，仍要保留，否则魔法职业会失去补蓝手段。
+    const shownElsewhere = new Set([...food, ...drink, ...stations].map(it => it.name));
+    const misc = [];
     for (const it of resources) {
-      if (stationNames.has(it.name)) continue;
-      if (flaskNames.has(it.name)) flasks.push(it);
-      else if (/子弹|木箭|火箭|橡实|凝胶|废料|钱币|坠落之星|飞刀|飞镖/.test(it.name)) ammo.push(it);
-      else ammo.push(it);
+      if (stationNames.has(it.name)) continue;              // 已单列在场地增益
+      if (shownElsewhere.has(it.name)) continue;            // 食物／酒水不重复列
+      if (flaskNames.has(it.name)) { flasks.push(it); continue; }
+      const kind = kindOf.get(it.name);
+      if (kind === "station") { stations.push(it); continue; }
+      if (kind === "food") { food.push(it); continue; }
+      if (kind === "accessory" || kind === "mount") { misc.push(it); continue; }
+      if (AMMO_NAME.test(it.name)) ammo.push(it);
+      else if (kind === "potion") potions.push(it);
+      else misc.push(it);
     }
-    return {potions:[...new Set([...potions,...extra])],resources,food,drink,stations,flasks,ammo};
+    return {potions:[...new Set([...potions,...extra])],resources,food,drink,stations,flasks,ammo,misc};
   };
 })();

@@ -75,7 +75,7 @@
     reward("护卫奖章","通过事件波次取得，打完末波回水晶处拾取。到酒馆老板处按当前流派升级哨兵或护甲。"),{}, {sources:eventSources("vanilla","撒旦军队")});
   encounter("mechdusa","机械美杜莎","vanilla",seed,2,"cryogen","cryogen",
     "仅 get fixed boi（天顶）世界。在困难模式用机械魔眼、机械蠕虫和机械颅骨于秘银砧或山铜砧合成奥库瑞姆剃刀，准备充分再挑战三机械合体。备装按困难模式巨像蛤后。",
-    reward("机械首领的魂","分别收取三个组件的掉落或宝藏袋，按职业留存力量之魂、视域之魂和恐惧之魂。可转入三机械后的制作路线。"),{},
+    reward("力量之魂","三个组件各自掉落自己的魂：毁灭者出力量之魂、双子魔眼出视域之魂、机械骷髅王出恐惧之魂。分别收取掉落或宝藏袋，按职业留存后可转入三机械后的制作路线。"),{},
     {branch:"seed",url:"https://terraria.wiki.gg/zh/wiki/Mechdusa"});
   encounter("great-sand-shark","旱海狂鲨","cal",optional,3,"plantera","leviathan-anahita",
     afterPlantera+"花后在沙漠等沙尘暴，击杀十只沙鲨引出首领。准备一条横向平台辨别跃起方向。",
@@ -130,7 +130,7 @@
     encounter(id,name,"vanilla","并行目标",4,"lunatic-cultist","lunatic-cultist",
       "击败拜月教邪教徒触发天界生物入侵。四柱可任选先后，先攻自己需要碎片的柱。在护盾范围内击杀守卫，护盾消失再打柱体。"+tip+"最后一柱倒下后准备月亮领主。",
       reward(fragment,"击毁"+name+"拾取碎片。可在远古操纵机做"+roleName+"柱武器；其他职业可保留碎片、优先转向自己的柱。盗贼另查灾厄的碎片配方。"),{},
-      {branch:"pillars",sources:[{label:"天界生物入侵",url:wiki.vanilla("天界生物入侵")},{label:"永恒模式改动",url:wiki.fargo(id.split("-")[0][0].toUpperCase()+id.split("-")[0].slice(1)+"_Pillar_(Eternity_Mode)")}]});
+      {branch:"pillars",sources:[{label:"天界生物入侵",url:wiki.vanilla("月亮事件")},{label:"永恒模式改动",url:wiki.fargo(id.split("-")[0][0].toUpperCase()+id.split("-")[0].slice(1)+"_Pillar_(Eternity_Mode)")}]});
   }
   encounter("dungeon-guardian","地牢守卫","vanilla",optional,5,"moon-lord","profaned-guardians",
     "骷髅王前进入地牢深处可提前遇到。此处按月后回补收藏安排，Fargo 突变模组可在白天使用可疑头骨复战。永恒模式加入骨墙和标线攻击。优先高命中频率与机动。",

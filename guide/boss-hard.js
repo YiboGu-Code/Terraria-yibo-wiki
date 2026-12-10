@@ -8,6 +8,8 @@
   const gear = (name, how, source) => ({ name, how, source });
   const cal = (name, how, page = name) => gear(name, how, calWiki(page));
   const fargo = (name, how, page = name) => gear(name, how, fargoWiki(page));
+  // 中文条目名与展示名不同时单独指定。
+  const fargoAt = (name, page, how) => gear(name, how, fargoWiki(page));
   const vanilla = (name, how, page) => gear(name, how, terrariaWiki(page));
   const lineup = (melee, ranged, magic, summon, rogue) => ({melee, ranged, magic, summon, rogue});
   const wrap = value => Array.isArray(value) ? value : [value];
@@ -29,14 +31,14 @@
   // 魔石要跟着矿物阶梯换代。钴／钯金入困难模式即可挖；秘银／山铜、精金／钛金按灾厄矿物重做逐只机械开放。
   // 这些魔石都在水晶球合成，所以先让巫师入住；祭坛系的钨／铜／化石只作为没凑齐材料时的下位备选。
   const crystal = "在巫师出售的水晶球合成。";
-  const cobalt = fargo("钴魔石", "用狱石镐开采钴矿炼锭，做整套钴盔甲。另到地下丛林刷古代钴盔甲三件，配 10 炸弹、10 雷管、10 手榴弹在邪恶祭坛做远古钴魔石，再备 10 甲虫炸弹，"+crystal+"起跳会引发爆炸，适合贴近后立刻脱离。本世界只有钯金时改做钯金魔石。");
+  const cobalt = fargoAt("钴魔石", "钴蓝魔石", "用狱石镐开采钴矿炼锭，做整套钴盔甲。另到地下丛林刷古代钴盔甲三件，配 10 炸弹、10 雷管、10 手榴弹在邪恶祭坛做远古钴魔石，再备 10 甲虫炸弹，"+crystal+"起跳会引发爆炸，适合贴近后立刻脱离。本世界只有钯金时改做钯金魔石。");
   const palladium = fargo("钯金魔石", "本世界生成钯金时，用狱石镐开采炼锭做整套钯金盔甲。另备蝙蝠棍、血腥僵尸掉的夺命杖和地下宝箱的绘画作品《地下奖励》，"+crystal+"造成伤害即获得快速再生，适合换血频繁的持久战。");
   const mythril = fargo("秘银魔石", "首只机械 Boss 后用钴／钯金镐开采秘银，做整套秘银盔甲与秘银砧。另备血肉墙掉的发条式突击步枪、旅商的鳄鱼机关枪和玛瑙爆破枪，"+crystal+"停手 5 秒可蓄一次攻速爆发，正好配合躲完一轮再输出。本世界只有山铜时改做山铜魔石。");
   const orichalcum = fargo("山铜魔石", "首只机械 Boss 后开采山铜，做整套山铜盔甲与山铜砧。另备火之花、寒霜之花和腐化／猩红宝箱的诅咒焰，"+crystal+"所有伤害都会放出花瓣，并让减益伤害提高，适合靠点燃和中毒输出的打法。");
   const adamantite = fargo("精金魔石", "第二种机械 Boss 后开采精金，做整套精金盔甲与精金熔炉。另备地下丛林的三发猎枪、地下沙漠的四管霰弹枪和地狱的暗黑长枪，"+crystal+"连续射击会逐步提高射速（最多 30%），代价是散布变大，适合近距离压大型目标。");
   const titanium = fargo("钛金魔石", "本世界生成钛金时，在第二种机械 Boss 后开采做整套钛金盔甲与钛金熔炉。另备水晶碎块做的吉克球、水晶风暴和魔晶碎块，"+crystal+"命中会追加碎晶攻击。");
   const chlorophyte = fargo("叶绿魔石", "世纪之花后到地下丛林采叶绿矿，在叶绿提炼机炼锭做整套叶绿盔甲。另备丛林魔石、叶绿战锤与叶绿双刃刀，"+crystal+"把丛林阶段的机动延续到花后，近战与远程都能用。");
-  const turtle = fargo("海龟魔石", "世纪之花后用叶绿锭与地下丛林冰雪陆龟的海龟壳做整套海龟盔甲。另备仙人掌魔石、叶绿镋和叶列茨球，"+crystal+"高防御加反伤，适合需要贴近的近战与鞭击。");
+  const turtle = fargoAt("海龟魔石", "乌龟魔石", "世纪之花后用叶绿锭与地下丛林冰雪陆龟的海龟壳做整套海龟盔甲。另备仙人掌魔石、叶绿镋和叶列茨球，"+crystal+"高防御加反伤，适合需要贴近的近战与鞭击。");
   const tiki = fargo("提基魔石", "世纪之花后让巫医入住，向他购买整套提基盔甲。另备吹箭筒、矮人法杖和海盗入侵的海盗法杖，"+crystal+"提高仆从栏与鞭子范围，是花后召唤的本职换代。");
   const assassin = fargo("水晶刺客魔石", "击败史莱姆皇后集齐水晶刺客三件套，另备飞刀、棒棒独角兽和 50 个烟雾弹，"+crystal+"把冲刺与投掷手感一起带进来，是没有联动 DLC 时盗贼的本职上位。");
   // 每场战斗给「当前阶段主选 + 上一级备选」，不再让开局魔石一路用到月亮领主。

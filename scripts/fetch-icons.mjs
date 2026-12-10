@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { getJson, getBytes, HOSTS, sleep } from './wiki-api.mjs';
 
-const HOSTS = { cal: 'calamitymod.wiki.gg', fargo: 'fargosmods.wiki.gg', vanilla: 'terraria.wiki.gg' };
 const CREDIT = {
   cal: { credit: 'Calamity Mod · 灾厄官方 Wiki', license: 'CC BY-NC-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/3.0/' },
   fargo: { credit: 'Fargo Team · Fargo 官方 Wiki', license: 'MIT', licenseUrl: 'https://github.com/Fargo-Team/FargosSoulsMod/blob/226fadeadbe3422785a7708ba2cdf53bd8548c00/LICENSE' },
@@ -15,19 +15,6 @@ const ITEM_URL = {
   fargo: en => 'https://fargosmods.wiki.gg/zh/wiki/' + encodeURIComponent(en.replace(/ /g, '_')),
   vanilla: en => 'https://terraria.wiki.gg/zh/wiki/' + encodeURIComponent(en.replace(/ /g, '_'))
 };
-const UA = { 'User-Agent': 'TerraAtlasGuide/1.0 (static guide icon sync)' };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function get(url, binary) {
-  for (let i = 0; i < 5; i++) {
-    try {
-      const r = await fetch(url, { headers: UA });
-      if (r.ok) return binary ? Buffer.from(await r.arrayBuffer()) : await r.json();
-    } catch {}
-    await sleep(2000 * (i + 1));
-  }
-  throw new Error('fetch failed ' + url);
-}
 
 // PNG/GIF header gives the true pixel size; the wiki's own metadata is cross-checked.
 function sizeOf(buf) {
@@ -57,11 +44,11 @@ for (let i = 0; i < wanted.length; i++) {
   const host = HOSTS[m.mod];
   const fileTitle = 'File:' + m.file;
   try {
-    const info = await get(`https://${host}/api.php?` + new URLSearchParams({ action: 'query', titles: fileTitle, prop: 'imageinfo', iiprop: 'url|size|mime', format: 'json' }));
+    const info = await getJson(`https://${host}/api.php?` + new URLSearchParams({ action: 'query', titles: fileTitle, prop: 'imageinfo', iiprop: 'url|size|mime', format: 'json' }));
     const page = Object.values(info.query.pages || {})[0];
     const ii = page?.imageinfo?.[0];
     if (!ii) { failures.push({ name, why: 'no imageinfo for ' + fileTitle }); continue; }
-    const bytes = await get(ii.url, true);
+    const bytes = await getBytes(ii.url);
     const size = sizeOf(bytes);
     const sha = createHash('sha256').update(bytes).digest('hex');
     const label = m.english.normalize('NFKD').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();

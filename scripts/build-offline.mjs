@@ -9,6 +9,19 @@ const guide = join(root, "guide");
 const output = join(root, "泰拉图鉴-Boss配装.html");
 const embeds = {};
 const types = {png:"image/png", gif:"image/gif", svg:"image/svg+xml", webp:"image/webp"};
+
+// Only bundle images the site actually points at. Retired artwork left on disk
+// would otherwise be embedded as base64 and bloat every download.
+const referenced = new Set();
+const noteRefs = text => {
+  // The match already carries the assets/ prefix, matching keys relative to guide/.
+  for (const [path] of text.matchAll(/assets\/[A-Za-z0-9_\-\/.]+/g)) referenced.add(path);
+};
+noteRefs(await readFile(join(root,"index.html"),"utf8"));
+for (const entry of await readdir(guide,{withFileTypes:true})) {
+  if (entry.isFile() && /\.(js|css)$/.test(entry.name)) noteRefs(await readFile(join(guide,entry.name),"utf8"));
+}
+let skipped = 0;
 async function collect(directory) {
   for (const entry of await readdir(directory, {withFileTypes:true})) {
     const path = join(directory, entry.name);
@@ -19,6 +32,7 @@ async function collect(directory) {
     const mime = types[entry.name.split(".").pop()];
     if (!mime) continue;
     const key = relative(guide,path).split(sep).join("/");
+    if (!referenced.has(key)) { skipped++; continue; }
     embeds[key] = "data:"+mime+";base64,"+(await readFile(path)).toString("base64");
   }
 }
@@ -39,3 +53,4 @@ html = html.replace(/(?:\r?\n[ \t]*)+(?=<\/head>)/,"\n");
 const inline = scripts.map(script=>"<script>"+script.replace(/<\/script/gi,"<\\/script")+"</script>").join("\n");
 html = html.replace("</body>",()=>inline+"\n</body>");
 await writeFile(output,html,"utf8");
+console.log(JSON.stringify({embedded:Object.keys(embeds).length, skippedUnused:skipped, bytes:Buffer.byteLength(html)}));
